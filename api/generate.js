@@ -2,7 +2,12 @@
 // ending with {"t":"guide",...} or {"t":"error",...}.
 // Works as a Vercel Node function and from scripts/dev-server.js locally.
 
-import { researchApp } from "../lib/agent.js";
+// The agent is loaded on first use, so a load failure is reported instead of crashing the function.
+let agentModule;
+async function loadAgent() {
+  agentModule ||= await import("../lib/agent.js");
+  return agentModule.researchApp;
+}
 
 export const config = { maxDuration: 300 };
 
@@ -77,6 +82,7 @@ export default async function handler(req, res) {
   res.on("close", () => { if (!res.writableEnded) controller.abort(); });
   const heartbeat = setInterval(() => send({ t: "ping" }), 15000);
   try {
+    const researchApp = await loadAgent();
     const guide = await researchApp(app, send, { signal: controller.signal });
     cache.set(key, { guide, at: Date.now() });
   } catch (e) {
