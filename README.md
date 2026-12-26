@@ -69,7 +69,7 @@ npm run dev                   # http://localhost:4321
 - `npm run check`: validate every library guide (schema + evidence IDs)
 - `npm run build:library`: copy guides and verification logs into `public/` and rebuild the index
 - `npm run generate -- "Notion" "HubSpot"`: grow the library with the same live agent (writes `data/guides/*.json`); feed it names from `public/data/composio-directory.json` to work toward 100
-- `node tests/agent-loop.test.js`: offline test of the agent loop against a fake streaming Messages API (tool calls, validation rejection, acceptance)
+- `node tests/agent-loop.test.js`: offline test of the agent loop against a fake Gemini API (model fallback, tool calls, validation rejection, acceptance)
 
 **Deploy (Vercel, Hobby plan):** import the repo, set `GEMINI_API_KEY`, deploy. `vercel.json` serves `public/` and gives `api/generate.js` a 300 s limit. Without a key, the library still works and live generation says it isn't configured. Optional: `TAVILY_API_KEY` (free key, higher search limit than keyless), `GEMINI_MODEL` (comma-separated fallback order), `ACCESS_CODE` (share the site as `/?code=…`), `RATE_PER_IP_PER_HOUR` (default 6).
 
