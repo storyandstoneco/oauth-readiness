@@ -2,7 +2,7 @@
 
 **How hard is it to ship your own OAuth app, and what will block you?** Per-provider guides for developers moving a Composio toolkit from the managed OAuth app to their own, plus a live research agent that writes the same guide for any app on request.
 
-- **Live:** `<deployment URL>`
+- **Live:** https://oauth-readiness-saloni-garg.vercel.app
 - **Library:** 10 guides chosen for varied setup problems (GitHub, Outlook, Salesforce, DocuSign, Gmail, Shopify, Slack, X, Xero, Spotify)
 - **Live generation:** type any app name or website. An agent reads the provider's docs, checks Composio's toolkit page, probes the provider's live OAuth endpoints and returns a validated guide in about 2–4 minutes. The share link holds the whole guide, so it opens for anyone without a database.
 
