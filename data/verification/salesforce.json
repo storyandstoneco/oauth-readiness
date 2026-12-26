@@ -1,0 +1,120 @@
+{
+  "guide": "salesforce",
+  "checked_at": "2026-12-25",
+  "checker": "independent verification agent",
+  "claims": [
+    {
+      "claim": "Difficulty 'moderate': free/self-serve to create; customers' admins 'install or approve your app'; app 'must be set to Packaged distribution rather than the Local default'",
+      "where": "verdict",
+      "verdict": "corrected",
+      "checked_against": [
+        "https://www.salesforce.com/blog/architecting-inbound-governance-external-client-apps/",
+        "https://trailhead.salesforce.com/content/learn/modules/external-client-app-basics/use-external-client-apps-when-connected-apps-wont-do"
+      ],
+      "note": "'Moderate' and 'free to create' hold, but the cross-org mechanism is wrong. Salesforce's architecture blog says 'an external client app cannot be used to authenticate against an org unless you explicitly define it there or install it via a package', and Packaged apps 'are built for distribution through Second-Generation Packaging (2GP) and are required when an integration must be deployed across multiple orgs.' Setting Packaged alone does not let customers connect. Customers need to install a 2GP managed package that contains the ECA.",
+      "correction": "Free and self-serve to create and test in your own org. To serve other orgs with an External Client App, you must ship it in a second-generation managed package that each customer admin installs. A Local app, or a Packaged app that was never packaged, can't authenticate users in other orgs."
+    },
+    {
+      "claim": "Test milestone: connect your own free Developer Edition org with a new ECA in 20-40 min hands-on, free",
+      "where": "milestones[0]",
+      "verdict": "confirmed",
+      "checked_against": [
+        "https://trailhead.salesforce.com/content/learn/modules/external-client-app-basics/use-external-client-apps-when-connected-apps-wont-do",
+        "https://resources.docs.salesforce.com/latest/latest/en-us/sfdc/pdf/api_rest.pdf"
+      ],
+      "note": "Trailhead: Local ECA 'Can be used only in the context of its org', which is enough for a same-org test. REST API guide: 'API access is enabled by default in Enterprise, Performance, Unlimited, and Developer Edition orgs.' The hands-on minutes are an estimate that I did not test.",
+      "correction": null
+    },
+    {
+      "claim": "Provisioning wait 'about 10 minutes or longer' (max_days 0.02, about 29 min) before the consumer key works",
+      "where": "milestones[0].wait",
+      "verdict": "unverifiable",
+      "checked_against": [
+        "https://developer.salesforce.com/docs/platform/hosted-mcp-servers/guide/create-external-client-app.md",
+        "https://developer.salesforce.com/workshops/try-headless-360/2-create-the-app",
+        "https://resources.docs.salesforce.com/latest/latest/en-us/sfdc/pdf/api_rest.pdf"
+      ],
+      "note": "Both developer.salesforce.com pages returned 403 to curl and WebFetch. Search snippets attribute 'can take up to 30 minutes to become available' to Salesforce's hosted MCP ECA guide, and 'several minutes... if... invalid_client_id... wait a few minutes and try again' to the Headless 360 workshop. The REST API PDF has no timing. The guide's upper bound (~29 min) matches the snippets, but I could not open a primary page to confirm it.",
+      "correction": null
+    },
+    {
+      "claim": "Production milestone: 'Nothing from Salesforce for plain OAuth; each customer's org admin must install/approve the app'; low-volume path = customer admin installs your Packaged ECA via OAuth Usage after a first connection attempt",
+      "where": "milestones[1] (and steps[7], steps[8])",
+      "verdict": "contradicted",
+      "checked_against": [
+        "https://www.salesforce.com/blog/architecting-inbound-governance-external-client-apps/",
+        "https://trailhead.salesforce.com/content/learn/modules/external-client-app-basics/package-and-distribute-external-client-apps",
+        "https://resources.docs.salesforce.com/latest/latest/en-us/sfdc/pdf/pkg2_dev.pdf"
+      ],
+      "note": "Salesforce sources show only one way to get an ECA into another org: through a package. The blog says an ECA can't authenticate against an org 'unless you explicitly define it there or install it via a package'. The 'Install' button in OAuth Usage is described for Connected Apps ('Navigate to Connected Apps OAuth Usage... click Install'), not for uninstalled ECAs from other orgs. The 2GP guide: ISVs 'should instead define the External Client App in their PBO (Partner Business Org) Dev Hub'. The claim that no Salesforce approval is needed (no security review unless you list on AgentExchange) was not contradicted.",
+      "correction": "No Salesforce approval is needed unless you list on AgentExchange. But with an External Client App, other orgs can connect only after you ship the ECA in a released 2GP managed package (Dev Hub + namespace) and each customer admin installs it. There is no install-on-first-connection path for an ECA from another org. The legacy Connected App path, which needs Support to re-enable creation, allows admin install from Connected Apps OAuth Usage."
+    },
+    {
+      "claim": "Sept 2025: Salesforce blocks end users from uninstalled connected apps; admin installs via OAuth Usage or user holds 'Approve Uninstalled Connected Apps' (System Administrator has it by default per Merge); API Access Control changes the error",
+      "where": "gates[0]",
+      "verdict": "corrected",
+      "checked_against": [
+        "https://web.archive.org/web/20251206190841/https://admin.salesforce.com/blog/2025/get-ready-for-changes-to-connected-app-usage-restrictions"
+      ],
+      "note": "Salesforce Admins blog (Aug 25 2025), archived copy: 'Starting in early September 2025... uninstalled connected apps will no longer be accessible to most users.' Exceptions it lists: users who 'already authorized an app may continue to use it, but only if the app doesn't rely on the OAuth 2.0 device flow'. It names two bypass permissions, 'Approve Uninstalled Connected Apps' (new in Summer '25) and 'Use Any API Client' ('covers uninstalled and blocked apps alike'). The error is described as 'slightly different... depending on whether your org has API Access Control enabled.' Corrections: (a) the guide leaves out 'Use Any API Client' and the carve-out for previously authorized users. (b) 'System Administrator has it by default' and the exact error strings (OAUTH_APPROVAL_ERROR_GENERIC, OAUTH_APP_BLOCKED) are not in the primary source. The help article id=005132365 is JS-rendered and could not be read. (c) This rule is about Connected Apps. For ECAs, other-org access needs package installation anyway (see milestones[1]).",
+      "correction": "Since early September 2025, Salesforce blocks most users from uninstalled Connected Apps. Users who authorized the app before then keep access unless it uses the device flow. A customer admin must install the app from Connected Apps OAuth Usage, or the user needs 'Approve Uninstalled Connected Apps' or 'Use Any API Client'. External Client Apps from another org must be installed through a managed package in any case."
+    },
+    {
+      "claim": "A Local ECA is limited to the org that created it; 'Create it as Packaged if any customer outside your org will connect'",
+      "where": "gates[1] / nuances[0]",
+      "verdict": "corrected",
+      "checked_against": [
+        "https://trailhead.salesforce.com/content/learn/modules/external-client-app-basics/use-external-client-apps-when-connected-apps-wont-do",
+        "https://www.salesforce.com/blog/architecting-inbound-governance-external-client-apps/",
+        "https://resources.docs.salesforce.com/latest/latest/en-us/sfdc/pdf/api_meta.pdf"
+      ],
+      "note": "Confirmed that Local = 'Can be used only in the context of its org' and Packaged = 'Can be added to a second-generation (2GP) managed package and distributed' (Trailhead). The Metadata API lists distributionState values Local and Packaged (AutoInstalled and Managed are 'For internal use only'). The guide's fix is incomplete. Packaged only makes the app eligible for a 2GP package. Customers still have to install that package. Composio's 'keep Local' advice really does break multi-org use.",
+      "correction": "A Local ECA works only in the org that created it. To serve other orgs, set it to Packaged, put it in a 2GP managed package, release the package, and have each customer install it."
+    },
+    {
+      "claim": "Whether Distribution State can be changed after creation (Merge: no; search summary: yes)",
+      "where": "gates[1].detail / uncertain[1]",
+      "verdict": "unverifiable",
+      "checked_against": [
+        "https://resources.docs.salesforce.com/latest/latest/en-us/sfdc/pdf/api_meta.pdf",
+        "https://resources.docs.salesforce.com/latest/latest/en-us/sfdc/pdf/pkg2_dev.pdf",
+        "https://help.salesforce.com/s/articleView?id=xcloud.external_client_apps.htm&type=5",
+        "https://docs.lansweeper.com/docs/salesforce-connector"
+      ],
+      "note": "The Metadata API and 2GP PDFs describe distributionState but say nothing about whether it can be changed. help.salesforce.com is JS-rendered (it returns an empty shell). The only explicit statement found is secondary: a Lansweeper guide, via search snippet, says a Local value 'can be changed'. That conflicts with Merge. The guide is right to flag this as uncertain.",
+      "correction": null
+    },
+    {
+      "claim": "New Connected Apps disabled by default since Spring '26; can be re-enabled 'via a setting (Composio) or Salesforce Support'",
+      "where": "nuances[1] / steps[1]",
+      "verdict": "corrected",
+      "checked_against": [
+        "https://www.salesforce.com/blog/spring-26-release-architect-highlights/"
+      ],
+      "note": "Salesforce Architecture Blog (Feb 17 2026): 'The Spring '26 release restricts Connected App creation by default across both the UI and Metadata API, except through package installation. Re-enabling creation now requires a request to Salesforce Support.' The default-off claim is confirmed. The 'via a setting' path is not: Salesforce says it takes a Support request.",
+      "correction": "Since Spring '26, Salesforce blocks new Connected App creation by default in both the UI and the Metadata API, except through package installation. Re-enabling it requires a request to Salesforce Support. Use an External Client App."
+    },
+    {
+      "claim": "API access included in Enterprise, Unlimited, Performance, Developer; Professional needs paid add-on; Group/Essentials/Starter cannot use the API except ISV allowlisting",
+      "where": "gates[2] / nuances[6]",
+      "verdict": "confirmed",
+      "checked_against": [
+        "https://resources.docs.salesforce.com/latest/latest/en-us/sfdc/pdf/api_rest.pdf",
+        "https://trailhead.salesforce.com/content/learn/modules/isv_plan/isv_plan_editions"
+      ],
+      "note": "REST API Developer Guide: 'API access is enabled by default in Enterprise, Performance, Unlimited, and Developer Edition orgs. Professional Edition orgs can add API access as an add-on'. Without it, the API returns 'API_DISABLED_FOR_ORG'. Trailhead: 'S and PE orgs have no access to Apex or the APIs. However, as an AgentExchange partner, your approved application is allowed to use...' REST only 'with connected app consumer allowlisting', and Bulk API 'No'. Small additions: the user also needs the 'API Enabled' permission, and the allowlisting exception does not cover Bulk API.",
+      "correction": null
+    },
+    {
+      "claim": "AppExchange/AgentExchange security review: $999 per attempt for paid solutions, typically 4-5 weeks; optional for plain OAuth",
+      "where": "gates[3] / milestones[1].cost",
+      "verdict": "confirmed",
+      "checked_against": [
+        "https://trailhead.salesforce.com/content/learn/modules/isv_security_review/isv_security_review_submit"
+      ],
+      "note": "Trailhead: 'For every paid solution you sell on AgentExchange, we ask for a $999 fee payment for the initial submission and for any subsequent attempts' and 'A solution typically takes 4–5 weeks'. It also says 'Most submissions pass on the second attempt', so budget for about two attempts. The page does not state that free solutions pay nothing; that is implied only. milestones[1].wait says '4-6 weeks', which conflicts with gates[3]'s '4-5 weeks'. The source says 4-5 weeks per pass.",
+      "correction": null
+    }
+  ],
+  "summary": "Salesforce's own sources confirm the Spring '26 Connected App creation block, the September 2025 restriction on uninstalled Connected Apps, the Local = single-org definition, API access by edition, and the $999 / 4-5 week security review. The biggest error is the cross-org path. A Salesforce architecture blog says an External Client App can't authenticate in another org unless it is installed there through a package, so customers must install a released 2GP managed package; customer admins can't approve a Packaged ECA via OAuth Usage on first connection. Whether Distribution State can be changed after creation, and the exact provisioning delay, remain unverifiable from primary pages (developer.salesforce.com 403, help.salesforce.com JS-only)."
+}

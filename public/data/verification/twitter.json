@@ -1,0 +1,112 @@
+{
+  "guide": "twitter",
+  "checked_at": "2026-12-25",
+  "checker": "independent verification agent",
+  "claims": [
+    {
+      "claim": "Difficulty 'hard': no app review, but no free tier; you must buy prepaid credits and pay for every user's API calls",
+      "where": "verdict",
+      "verdict": "confirmed",
+      "checked_against": ["https://docs.x.com/x-api/getting-started/pricing.md", "https://docs.x.com/x-api/getting-started/getting-access.md", "https://docs.x.com/x-api/getting-started/free-credits.md"],
+      "note": "Pricing page: 'pay-per-usage pricing with no subscriptions', 'Purchase credits upfront in the Developer Console'. Getting Access lists only sign-in, accept agreement, 'Provide basic information' with no review step. Free-credit incentives are only granted after a first paid purchase ('Adding a card on its own no longer qualifies (updated October 13, 2026)'), so testing does need a card and a purchase. 'Hard' is an editorial judgment the facts support.",
+      "correction": null
+    },
+    {
+      "claim": "Test milestone: 0-day wait; a few dollars of prepaid credits; auto-recharge minimum $5; $20 free credit after first purchase, rolling out",
+      "where": "milestones[0]",
+      "verdict": "confirmed",
+      "checked_against": ["https://docs.x.com/x-api/getting-started/free-credits.md", "https://docs.x.com/x-api/getting-started/getting-access.md"],
+      "note": "Free-credits page: '$20 of free API credits ... after you complete your first purchase of API credits'; auto-recharge table '$5 (the minimum)'; 'These incentives are currently rolling out'. No approval step is documented for signup or app creation. Hands-on minutes are an estimate and were not tested.",
+      "correction": null
+    },
+    {
+      "claim": "Production prices: $0.005/post read, $0.010/user read, $0.015/post created, $0.20/post with URL, $0.001/owned read; capped at 3M post reads/month, then Enterprise",
+      "where": "milestones[1].cost",
+      "verdict": "confirmed",
+      "checked_against": ["https://docs.x.com/x-api/getting-started/pricing.md", "https://docs.x.com/changelog.md"],
+      "note": "Pricing table: 'Posts: Read $0.005', 'User: Read $0.010', 'Post: Create $0.015', 'Post: Create (with URL) $0.200', Owned Reads '$0.001 per resource', 'capped at 3 million Post reads per monthly billing cycle'. Changelog Apr 16, 2026 gives the same write prices. Omitted detail: summoned replies cost $0.010 ('Post: Create (summoned)'), and Following/Followers and DM reads cost $0.010. The page says 'Prices are subject to change'.",
+      "correction": null
+    },
+    {
+      "claim": "Gate: prepaid credits, 402 credits-depleted at zero balance; legacy Free users got a one-time $10 voucher; 'Basic and Pro remain only for existing subscribers'",
+      "where": "gates[0].detail",
+      "verdict": "corrected",
+      "checked_against": ["https://docs.x.com/changelog.md", "https://devcommunity.x.com/t/announcing-the-launch-of-x-api-pay-per-use-pricing/256476", "https://docs.x.com/x-api/getting-started/pricing.md"],
+      "note": "Credits, blocking at zero/negative balance and the 402 '.../credits-depleted' error are confirmed (pricing page; changelog Dec 2, 2026). But neither the changelog nor X's launch announcement says Basic and Pro are 'only for existing subscribers'. The announcement says 'Basic & Pro Plans: These tiers remain available, and you can easily opt-in to Pay-Per-Use', and the changelog says 'Basic and Pro plans remain available, and existing subscribers can opt in to Pay-Per-Use'. The voucher went only to 'recently active' Legacy Free users. Whether a brand-new developer can still buy Basic or Pro is not stated anywhere I could find; console.x.com and developer.x.com/#pricing need JavaScript and a login. The same unsupported phrase appears in uncertain[1] and in the S6 note.",
+      "correction": "X API access is pay-per-use: you buy credits in the Developer Console and each read or write is deducted. When the balance hits zero (or goes slightly negative), requests are blocked with 402 Payment Required (credits-depleted) until you top up. There is no free tier for new developers (recently active Legacy Free users got a one-time $10 voucher at launch). X says Basic and Pro 'remain available', but the docs do not say whether new developers can still subscribe to them; pay-per-use is the path the docs and console present."
+    },
+    {
+      "claim": "Developer account: sign in at console.x.com, accept Developer Agreement and Policy, describe use",
+      "where": "gates[1]",
+      "verdict": "confirmed",
+      "checked_against": ["https://docs.x.com/x-api/getting-started/getting-access.md"],
+      "note": "'Visit console.x.com and sign in with your X account', 'Review and accept the Developer Agreement and Policy', 'Provide basic information about how you'll use the API.' No review timeline is documented, and the guide correctly marks that as unknown.",
+      "correction": null
+    },
+    {
+      "claim": "Self-serve: following, liking and quote-posting via API removed (April 2026); replies only when summoned (Feb 2026); Enterprise not affected",
+      "where": "gates[3]; nuances[4]",
+      "verdict": "confirmed",
+      "checked_against": ["https://docs.x.com/changelog.md"],
+      "note": "Changelog Apr 16, 2026 (effective Apr 20): 'Following, Likes, and Quote-Posts via the API have been removed from all self-serve tiers.' Feb 23, 2026: 'Programmatic replies via POST /2/tweets are now only permitted when the original Post's author has \"summoned\" the replier ... These changes affect self-serve tiers only — Enterprise access is not impacted.' The same Feb 23 entry adds 'Additional restrictions apply to programmatically @mentioning or quoting users', which the guide does not mention. That Composio's like and follow tools will fail is an inference and was not tested.",
+      "correction": null
+    },
+    {
+      "claim": "Composio has no managed X OAuth app; managed credentials removed in February 2026, so integrations relying on them stopped working",
+      "where": "composio.managed_oauth; when_own_app; nuances[1]",
+      "verdict": "confirmed",
+      "checked_against": ["https://docs.composio.dev/toolkits/twitter.md", "https://docs.composio.dev/toolkits/managed-auth.md", "https://docs.composio.dev/docs/changelog/2026/02/12.md"],
+      "note": "Toolkit page: 'Composio-managed OAuth available? No' and 'As of February 2026, Composio managed credentials for the Twitter toolkit have been removed.' The managed-auth list puts Twitter under 'Bring your own OAuth app (930)', not under the managed section. Composio changelog 2026-02-12: 'your Twitter integrations will no longer work until you configure your own credentials.'",
+      "correction": null
+    },
+    {
+      "claim": "OAuth 1.0a API Key/Secret is disabled for new apps and retiring March 31, 2027; pasting it into Composio gives invalid_client",
+      "where": "nuances[2]; steps[2]",
+      "verdict": "confirmed",
+      "checked_against": ["https://docs.x.com/x-api/getting-started/getting-access.md", "https://docs.x.com/fundamentals/developer-apps.md", "https://docs.composio.dev/toolkits/twitter.md"],
+      "note": "Both X pages: 'OAuth 1.0a is disabled for newly created apps and is scheduled to be retired on March 31, 2027.' Composio troubleshooting: 'Invalid client: use the OAuth 2.0 Client ID and Client Secret ... not the API Key and Secret.' The guide's P2 probe (invalid_client for a fake client id) matches. I did not re-run it.",
+      "correction": null
+    },
+    {
+      "claim": "Blocker: a user can finish consent with zero credits and the first API call then fails with 402; you pay for all connected users' usage",
+      "where": "nuances[0]",
+      "verdict": "corrected",
+      "checked_against": ["https://docs.composio.dev/toolkits/twitter.md", "https://docs.x.com/x-api/getting-started/pricing.md", "https://docs.x.com/changelog.md"],
+      "note": "Composio: 'OAuth scopes don't grant API access or usage credits.' X: requests are blocked when the balance is depleted (402 credits-depleted). No source states that the consent screen itself succeeds with a zero balance, and the guide's own uncertain[4] admits this is inferred. Billing to the developer account is supported: credits sit on the developer's console account, and Owned Read pricing applies only when the user 'is the owner of the developer app'.",
+      "correction": "Completing OAuth does not give API access: with no credits, API calls fail with 402 credits-depleted (consent probably still completes, but this is untested). Every connected user's usage is billed to your developer account's credits, so set a spend cap and budget per user."
+    },
+    {
+      "claim": "Access tokens last 2 hours; refresh token only with offline.access; auth code must be exchanged within 30 seconds; PKCE S256 or plain",
+      "where": "config.refresh_tokens; config.pkce",
+      "verdict": "confirmed",
+      "checked_against": ["https://docs.x.com/resources/fundamentals/authentication/oauth-2-0/authorization-code.md"],
+      "note": "'the access token ... will only stay valid for two hours unless you've used the offline.access scope'; 'If this scope is not passed, we will not generate a refresh token'; 'You will have to exchange it with an access token within 30 seconds'; code_challenge_method '(S256 OR plain)'.",
+      "correction": null
+    },
+    {
+      "claim": "Redirect URIs: exact match incl. trailing slashes, max 10, https in production, http://127.0.0.1 not localhost, non-web schemes rejected",
+      "where": "config.redirect_uri_rules",
+      "verdict": "confirmed",
+      "checked_against": ["https://docs.x.com/fundamentals/developer-apps.md", "https://docs.x.com/resources/fundamentals/authentication/oauth-2-0/authorization-code.md"],
+      "note": "Developer Apps: 'URLs must match exactly (including trailing slashes)', 'Maximum of 10 callback URLs per app', 'Use https:// in production', 'For local development, use http://127.0.0.1 (not localhost)', and 'javascript, data, file, ftp, mailto, telnet' cannot be used.",
+      "correction": null
+    },
+    {
+      "claim": "Composio setup: callback https://backend.composio.dev/api/v1/auth-apps/add; type 'Web App, Automated App or Bot'; Client ID, Secret and app-only Bearer Token from the same app; scope changes need reconnect",
+      "where": "composio.callback_url; steps[3]-steps[6]; nuances[3]; nuances[5]",
+      "verdict": "confirmed",
+      "checked_against": ["https://docs.composio.dev/toolkits/twitter.md"],
+      "note": "All four details match the Composio toolkit page word for word, for example 'All three values must come from the same X app' and 'Changing scopes doesn't update existing connections; reconnect the account'. The Create App fields (Application Name, Project Access, environment) come from Composio's screenshots-based guide. X's own Developer Apps page says only 'Enter a name, description, and use case', so the console form may vary.",
+      "correction": null
+    },
+    {
+      "claim": "Owned reads ($0.001) are 5-10x cheaper, only when the authenticated user owns the developer app; 24h UTC dedupe is a soft guarantee",
+      "where": "nuances[6]; nuances[7]",
+      "verdict": "confirmed",
+      "checked_against": ["https://docs.x.com/x-api/getting-started/pricing.md", "https://docs.x.com/changelog.md"],
+      "note": "'qualify for Owned Read pricing when {id} matches the authenticated user and that user is the owner of the developer app'. $0.001 is 5x cheaper than $0.005 post reads and 10x cheaper than $0.010 follower reads. 'Deduplication is a soft guarantee.'",
+      "correction": null
+    }
+  ],
+  "summary": "11 of 13 high-impact claims are confirmed against docs.x.com, the X changelog and forum announcement, and Composio's toolkit page, managed-auth list and changelog. These cover prices, the 3M cap, the self-serve like/follow/quote/reply bans, Composio's Feb 2026 removal of managed X credentials, OAuth 1.0a being disabled, token lifetimes and the 127.0.0.1 rule. Two need correcting. The guide says Basic and Pro are 'only for existing subscribers', but X's own sources say they 'remain available' and are silent about new signups. The blocker nuance presents 'consent succeeds with zero credits' as fact when it is only inferred."
+}

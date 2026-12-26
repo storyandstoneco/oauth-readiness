@@ -1,0 +1,22 @@
+// Offline test of the Gemini agent loop (no API key or network to Google needed).
+import assert from "node:assert";
+import { start, calls } from "./fake-gemini.js";
+const server = start(4599);
+process.env.GEMINI_MODEL = "model-a,model-b";
+const { researchApp } = await import("../lib/agent.js");
+const events = [];
+const guide = await researchApp("GitHub", (e) => events.push(e), { apiKey: "test", baseUrl: "http://127.0.0.1:4599" });
+server.close();
+const types = events.map((e) => e.t); if (process.env.DEBUG) console.log(events.filter(e=>e.t!=="guide"));
+assert.equal(guide.app.slug, "github");
+assert.ok(events.some((e) => e.t === "status" && /trying model-b/.test(e.msg)), "falls back to next model on 429");
+assert.ok(calls[1].url.includes("model-b"), "second call uses model-b");
+assert.ok(events.some((e) => e.t === "tool_result" && /GitHub: Composio-managed/.test(e.summary)), "composio_lookup ran");
+assert.ok(events.some((e) => e.t === "tool_result" && /discovery document found/.test(e.summary)), "oauth_discovery ran live");
+const fr = calls[2].body.contents.at(-1).parts;
+assert.equal(fr.length, 2); assert.equal(fr[0].functionResponse.id, "c1");
+assert.equal(calls[2].body.contents.at(-2).parts[0].thoughtSignature, "sig-1", "thought signature echoed back");
+assert.ok(events.some((e) => e.t === "status" && /failed validation/.test(e.msg)), "invalid guide rejected");
+assert.match(calls[4].body.contents.at(-1).parts[0].text, /difficulty/);
+assert.ok(calls[3].body.generationConfig?.responseJsonSchema || calls[3].body.generationConfig?.responseSchema, "schema sent for JSON phase");
+console.log("✓ gemini agent loop:", [...new Set(types)].join(","), "| calls", calls.length, "| model", guide.meta.run.model);

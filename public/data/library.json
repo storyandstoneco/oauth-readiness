@@ -1,0 +1,523 @@
+{
+ "built": "2026-12-24T22:15:34.901Z",
+ "guides": [
+  {
+   "slug": "github",
+   "name": "GitHub",
+   "summary": "Code hosting and collaboration platform; developers integrate it so agents can read and change repositories, issues, pull requests, gists, notifications and Actions workflows on a user's behalf.",
+   "managed": true,
+   "difficulty": "easy",
+   "headline": "Self-serve OAuth App in five minutes, no review. The friction is org owners blocking unapproved OAuth Apps.",
+   "test": {
+    "id": "test",
+    "label": "You can connect your own GitHub account through Composio with your own OAuth App",
+    "hands_on_minutes": [
+     5,
+     15
+    ],
+    "wait": {
+     "min_days": 0,
+     "max_days": 0,
+     "for": "nothing"
+    },
+    "cost": "free",
+    "evidence": [
+     "S1",
+     "S2"
+    ]
+   },
+   "production": {
+    "id": "production",
+    "label": "Any GitHub user can connect; org repos accessible once each org approves the app",
+    "hands_on_minutes": [
+     20,
+     60
+    ],
+    "wait": {
+     "min_days": 0,
+     "max_days": 7,
+     "for": "No GitHub review. The wait is each customer org owner approving your OAuth App under OAuth app access restrictions, which depends on the customer, not GitHub."
+    },
+    "cost": "free (higher 15,000/hr rate limits only for GitHub Enterprise Cloud orgs)",
+    "evidence": [
+     "S2",
+     "S5",
+     "S6"
+    ]
+   },
+   "confidence": "high",
+   "sources": 8,
+   "probes": 6,
+   "gates": 3,
+   "verified": false
+  },
+  {
+   "slug": "outlook",
+   "name": "Microsoft Outlook (Microsoft Graph / Entra ID)",
+   "summary": "Microsoft's email, calendar and contacts service; developers integrate it through Microsoft Graph so an agent can read, draft and send mail and manage calendar events for a user.",
+   "managed": true,
+   "difficulty": "moderate",
+   "headline": "Registration takes minutes, but most work tenants now need an admin to approve Mail and Calendar scopes for third-party apps.",
+   "test": {
+    "id": "test",
+    "label": "You and a few test accounts can connect through your own Entra app in Composio",
+    "hands_on_minutes": [
+     20,
+     45
+    ],
+    "wait": {
+     "min_days": 0,
+     "max_days": 0,
+     "for": "nothing, if you already have an Entra tenant (an Azure account's Default Directory works) and are an admin of it or test with a personal Outlook.com account"
+    },
+    "cost": "free (Azure free account; no paid Graph tier needed for delegated access)",
+    "evidence": [
+     "S1",
+     "S2",
+     "S3",
+     "S9"
+    ]
+   },
+   "production": {
+    "id": "production",
+    "label": "Users in any customer's Microsoft 365 tenant (and personal accounts) can connect",
+    "hands_on_minutes": [
+     60,
+     240
+    ],
+    "wait": {
+     "min_days": 0,
+     "max_days": 10,
+     "for": "optional publisher verification: Partner Center business verification usually takes 3-5 business days (can be longer); plus, outside your control, each customer tenant's admin granting consent, which has no fixed timeline"
+    },
+    "cost": "free (publisher verification and its prerequisites carry no Microsoft charge)",
+    "evidence": [
+     "S8",
+     "S9",
+     "S10"
+    ]
+   },
+   "confidence": "medium",
+   "sources": 12,
+   "probes": 5,
+   "gates": 3,
+   "verified": false
+  },
+  {
+   "slug": "salesforce",
+   "name": "Salesforce",
+   "summary": "CRM platform (accounts, contacts, opportunities, cases, SOQL, Bulk API); developers integrate it so agents can read and update a customer's CRM records.",
+   "managed": true,
+   "difficulty": "moderate",
+   "headline": "Free to create and test in your own org; serving other orgs means shipping the app in a managed package each customer installs.",
+   "test": {
+    "id": "test",
+    "label": "You can connect your own Developer Edition org through a Composio auth config",
+    "hands_on_minutes": [
+     20,
+     40
+    ],
+    "wait": {
+     "min_days": 0.007,
+     "max_days": 0.02,
+     "for": "Salesforce provisioning the new app (about 10 minutes or longer) before the consumer key works"
+    },
+    "cost": "free (Developer Edition org)",
+    "evidence": [
+     "S1",
+     "S2"
+    ]
+   },
+   "production": {
+    "id": "production",
+    "label": "Users in other customers' Salesforce orgs can connect",
+    "hands_on_minutes": [
+     240,
+     960
+    ],
+    "wait": {
+     "min_days": 0,
+     "max_days": 5,
+     "for": "No Salesforce approval unless you list on AgentExchange. You build and release a 2GP managed package (Dev Hub + namespace); then each customer admin installs it on their own timeline (the 0–5 days is our estimate)."
+    },
+    "cost": "free for OAuth-only; AppExchange security review $999 per attempt for paid solutions (free solutions pay no fee)",
+    "evidence": [
+     "S2",
+     "S6",
+     "S7",
+     "S10",
+     "S8",
+     "S12",
+     "S11"
+    ]
+   },
+   "confidence": "medium",
+   "sources": 15,
+   "probes": 4,
+   "gates": 4,
+   "verified": true
+  },
+  {
+   "slug": "docusign",
+   "name": "DocuSign",
+   "summary": "eSignature and agreement platform; developers integrate it so agents can send envelopes, track signing status, manage templates and pull signed documents.",
+   "managed": false,
+   "difficulty": "hard",
+   "headline": "Test is free and takes minutes; production needs a paid DocuSign account, a Go-Live promotion, and Partner Program membership for multi-customer apps.",
+   "test": {
+    "id": "test",
+    "label": "You and test users with DocuSign developer accounts can connect through Composio (demo environment, account-d.docusign.com)",
+    "hands_on_minutes": [
+     15,
+     30
+    ],
+    "wait": {
+     "min_days": 0,
+     "max_days": 0,
+     "for": "nothing; the integration key works in the developer environment as soon as it is saved"
+    },
+    "cost": "free (developer account)",
+    "evidence": [
+     "S1",
+     "S7",
+     "P1",
+     "P3"
+    ]
+   },
+   "production": {
+    "id": "production",
+    "label": "Any user on any production DocuSign account can connect (integration key promoted via Go-Live, account.docusign.com)",
+    "hands_on_minutes": [
+     30,
+     90
+    ],
+    "wait": {
+     "min_days": 0,
+     "max_days": 2,
+     "for": "Go-Live validation: instant in most cases, or manual review typically 24-48 hours; plus a one-time identity verification. Partner Program enrollment time for public integrations is NOT included and is unknown."
+    },
+    "cost": "paid DocuSign production account (enterprise or API plan) as the management account; public integrations also require Partner Program membership (ISV partners may get a free management account). Exact prices not verified.",
+    "evidence": [
+     "S2",
+     "S6",
+     "S7",
+     "S8"
+    ]
+   },
+   "confidence": "medium",
+   "sources": 8,
+   "probes": 5,
+   "gates": 3,
+   "verified": false
+  },
+  {
+   "slug": "gmail",
+   "name": "Gmail (Google)",
+   "summary": "Google's email service; developers integrate it so their agents can read, search, label, draft and send mail on a user's behalf through the Gmail API.",
+   "managed": true,
+   "difficulty": "hard",
+   "headline": "Testing works in 30 minutes; going public with Composio's default scopes means restricted-scope verification plus a paid annual CASA security assessment.",
+   "test": {
+    "id": "test",
+    "label": "You and up to 100 listed test users can connect via your own client (External, Testing)",
+    "hands_on_minutes": [
+     20,
+     45
+    ],
+    "wait": {
+     "min_days": 0,
+     "max_days": 0.01,
+     "for": "nothing beyond a few minutes for the Gmail API enablement to propagate"
+    },
+    "cost": "free",
+    "evidence": [
+     "S1",
+     "S4"
+    ]
+   },
+   "production": {
+    "id": "production",
+    "label": "Any Google account can connect without the unverified-app screen or 100-user cap (External, In production, verified for restricted scopes)",
+    "hands_on_minutes": [
+     600,
+     2400
+    ],
+    "wait": {
+     "min_days": 14,
+     "max_days": 90,
+     "for": "brand verification (2-3 business days), restricted-scope review (Google: 'several weeks'), CASA assessment by an authorized lab (vendor-reported 1-8 weeks), plus remediation round-trips"
+    },
+    "cost": "Google review is free; CASA assessment is paid to the lab and annual. Vendor-reported Tier 2 prices start around $540 and commonly run $800-$1,800; Tier 3 $4,500-$8,000+ (community source, as of 2024, unverified). Avoidable by narrowing to non-restricted scopes (e.g. gmail.send only) or using Internal user type.",
+    "evidence": [
+     "S3",
+     "S5",
+     "S6",
+     "S9"
+    ]
+   },
+   "confidence": "high",
+   "sources": 10,
+   "probes": 5,
+   "gates": 6,
+   "verified": false
+  },
+  {
+   "slug": "shopify",
+   "name": "Shopify",
+   "summary": "Shopify is a commerce platform; developers integrate its Admin API so agents can read and change a merchant's products, orders, customers, inventory and fulfillment.",
+   "managed": false,
+   "difficulty": "hard",
+   "headline": "Testing on your own dev store takes minutes. Serving many merchants needs a reviewed App Store app plus an IP allowlist.",
+   "test": {
+    "id": "test",
+    "label": "You can connect your own dev store (or a store in your organization) through Composio",
+    "hands_on_minutes": [
+     20,
+     45
+    ],
+    "wait": {
+     "min_days": 0,
+     "max_days": 0,
+     "for": "nothing; dev stores and custom apps need no Shopify approval, and protected customer data on a dev store is unlocked once you fill in the access request (no review)"
+    },
+    "cost": "free (Dev Dashboard account and dev stores are free)",
+    "evidence": [
+     "S7",
+     "S8",
+     "S13",
+     "S1"
+    ]
+   },
+   "production": {
+    "id": "production",
+    "label": "Any merchant can install and connect (public distribution through the Shopify App Store, listed or limited visibility)",
+    "hands_on_minutes": [
+     960,
+     2880
+    ],
+    "wait": {
+     "min_days": 5,
+     "max_days": 30,
+     "for": "Shopify App Store review, which also covers the protected customer data (level 2) request; Shopify does not publish a turnaround time, so this range is an estimate"
+    },
+    "cost": "$19 one-time App Store registration; you also host the app UI and compliance webhook endpoints",
+    "evidence": [
+     "S11",
+     "S12",
+     "S8",
+     "S9",
+     "S10"
+    ]
+   },
+   "confidence": "medium",
+   "sources": 17,
+   "probes": 5,
+   "gates": 7,
+   "verified": false
+  },
+  {
+   "slug": "slack",
+   "name": "Slack",
+   "summary": "Team messaging platform; developers integrate it so an agent can read channels, search, and post messages on behalf of a connected Slack user.",
+   "managed": true,
+   "difficulty": "hard",
+   "headline": "Self-serve in 20 minutes, but unlisted apps read history at 1 request/minute until Marketplace-approved.",
+   "test": {
+    "id": "test",
+    "label": "You can connect your own Slack workspace through Composio",
+    "hands_on_minutes": [
+     15,
+     30
+    ],
+    "wait": {
+     "min_days": 0,
+     "max_days": 0,
+     "for": "nothing - the app works immediately in the workspace you created it in"
+    },
+    "cost": "free (a free Slack workspace works; free workspaces are capped at 10 installed apps)",
+    "evidence": [
+     "S1",
+     "S4",
+     "S9"
+    ]
+   },
+   "production": {
+    "id": "production",
+    "label": "Any customer workspace can connect, with history/replies rate limits an agent can live with",
+    "hands_on_minutes": [
+     240,
+     960
+    ],
+    "wait": {
+     "min_days": 0,
+     "max_days": 84,
+     "for": "0 days to technically enable public distribution (no review), but Slack's API Terms treat unlisted distribution as for development/pilots only and name the Marketplace 'the only appropriate channel' for commercial distribution. Full commercial readiness = reach 10 active workspace installs (time depends on you), then preliminary review (up to 10 business days, repeated on each resubmission) + functional review (up to 10 weeks)."
+    },
+    "cost": "free (no paid tier for developers); Marketplace review requires a demo video and test accounts for your service",
+    "evidence": [
+     "S2",
+     "S3",
+     "S4"
+    ]
+   },
+   "confidence": "high",
+   "sources": 11,
+   "probes": 5,
+   "gates": 5,
+   "verified": true
+  },
+  {
+   "slug": "twitter",
+   "name": "X (Twitter)",
+   "summary": "X (formerly Twitter) is a social network; developers integrate it so an agent can read a user's timeline, mentions, bookmarks and lists, search posts, and publish posts or DMs on the user's behalf.",
+   "managed": false,
+   "difficulty": "hard",
+   "headline": "No review, but no free tier: you must buy prepaid X API credits, and you pay for every user's API calls.",
+   "test": {
+    "id": "test",
+    "label": "You can connect your own X account through Composio and make a few API calls",
+    "hands_on_minutes": [
+     20,
+     45
+    ],
+    "wait": {
+     "min_days": 0,
+     "max_days": 0,
+     "for": "nothing; the docs describe signup, app creation and credit purchase as self-serve with no approval step"
+    },
+    "cost": "Prepaid credits: a few dollars covers testing (auto-recharge minimum is $5). New paying accounts may get $20 free credit after the first purchase (rolling out, not guaranteed).",
+    "evidence": [
+     "S2",
+     "S3",
+     "S4",
+     "S5",
+     "P4"
+    ]
+   },
+   "production": {
+    "id": "production",
+    "label": "Any customer can connect their X account, and your credit balance and spend cap can handle their usage",
+    "hands_on_minutes": [
+     30,
+     90
+    ],
+    "wait": {
+     "min_days": 0,
+     "max_days": 0,
+     "for": "nothing for pay-per-use. Enterprise (above 3M post reads a month) or Public Utility free access needs a sales conversation or application with no published timeline."
+    },
+    "cost": "Pay-per-use: $0.005 per post read, $0.010 per user read, $0.015 per post created, $0.20 per post containing a URL, $0.001 per owned read. Capped at 3M post reads a month, then Enterprise (custom pricing).",
+    "evidence": [
+     "S3",
+     "S7"
+    ]
+   },
+   "confidence": "medium",
+   "sources": 11,
+   "probes": 4,
+   "gates": 4,
+   "verified": true
+  },
+  {
+   "slug": "xero",
+   "name": "Xero",
+   "summary": "Cloud accounting for small businesses. Developers integrate it so agents can read and write invoices, contacts, payments, bank transactions and financial reports.",
+   "managed": false,
+   "difficulty": "hard",
+   "headline": "Creating the app takes 15 minutes, but the free plan caps you at 5 connected organisations. More than that costs money, and more than 50 needs certification.",
+   "test": {
+    "id": "test",
+    "label": "You connect your own or a test Xero organisation through Composio",
+    "hands_on_minutes": [
+     15,
+     30
+    ],
+    "wait": {
+     "min_days": 0,
+     "max_days": 0,
+     "for": "nothing; the app works as soon as it is created"
+    },
+    "cost": "free (Starter plan, up to 5 connected organisations)",
+    "evidence": [
+     "S1",
+     "S3",
+     "S4"
+    ]
+   },
+   "production": {
+    "id": "production",
+    "label": "Customers' organisations connect at your scale",
+    "hands_on_minutes": [
+     30,
+     480
+    ],
+    "wait": {
+     "min_days": 0,
+     "max_days": 60,
+     "for": "nothing for Core (up to 50 orgs, buy it yourself). For Plus (1,000 orgs) and above: Xero App Certification, plus a security assessment for Advanced. Xero publishes no timeline, so the 60-day upper bound is an estimate."
+    },
+    "cost": "Core A$35/mo (50 orgs, 10 GB egress); Plus A$245/mo (1,000 orgs, certification required); Advanced A$1,445/mo (10,000 orgs, certification + security assessment); overage A$2.40/GB egress",
+    "evidence": [
+     "S3",
+     "S4",
+     "S7"
+    ]
+   },
+   "confidence": "medium",
+   "sources": 8,
+   "probes": 4,
+   "gates": 4,
+   "verified": false
+  },
+  {
+   "slug": "spotify",
+   "name": "Spotify",
+   "summary": "Music and podcast streaming service; developers integrate it so agents can read a user's library and playlists, search the catalog, manage playlists and control playback.",
+   "managed": false,
+   "difficulty": "gated",
+   "headline": "Testing takes 20 minutes but caps you at 5 allowlisted users; public launch needs Spotify Business-tier approval with KYB.",
+   "test": {
+    "id": "test",
+    "label": "You and up to 5 allowlisted Spotify accounts can connect through Composio (Personal tier)",
+    "hands_on_minutes": [
+     15,
+     30
+    ],
+    "wait": {
+     "min_days": 0,
+     "max_days": 0,
+     "for": "nothing (the app works right away for allowlisted users)"
+    },
+    "cost": "Spotify Premium subscription on the app owner's account (free accounts cannot use the Web API)",
+    "evidence": [
+     "S3",
+     "S5",
+     "S9"
+    ]
+   },
+   "production": {
+    "id": "production",
+    "label": "Any Spotify user can connect (Business tier approved)",
+    "hands_on_minutes": [
+     60,
+     180
+    ],
+    "wait": {
+     "min_days": 7,
+     "max_days": 60,
+     "for": "KYB business verification plus Spotify's review of your use case against the Developer Terms and Policy; no official turnaround is published, so this range is an estimate"
+    },
+    "cost": "Free to apply as far as published; requires a registered business. Approval is not guaranteed and sole developers without a company cannot apply.",
+    "evidence": [
+     "S9",
+     "S10"
+    ]
+   },
+   "confidence": "medium",
+   "sources": 17,
+   "probes": 5,
+   "gates": 5,
+   "verified": true
+  }
+ ]
+}

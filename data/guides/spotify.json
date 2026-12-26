@@ -1,0 +1,573 @@
+{
+  "app": {
+    "name": "Spotify",
+    "slug": "spotify",
+    "website": "https://www.spotify.com",
+    "summary": "Music and podcast streaming service; developers integrate it so agents can read a user's library and playlists, search the catalog, manage playlists and control playback.",
+    "developer_console": "https://developer.spotify.com/dashboard"
+  },
+  "composio": {
+    "toolkit_slug": "SPOTIFY",
+    "managed_oauth": false,
+    "toolkit_page": "https://docs.composio.dev/toolkits/spotify",
+    "callback_url": "https://backend.composio.dev/api/v3/toolkits/auth/callback",
+    "default_scopes": [],
+    "evidence": [
+      "S1",
+      "S2"
+    ]
+  },
+  "verdict": {
+    "difficulty": "gated",
+    "headline": "Testing takes 20 minutes but caps you at 5 allowlisted users; public launch needs Spotify Business-tier approval with KYB.",
+    "why": "Creating the app is self-serve, but the default Personal tier (formerly Development Mode) is for personal, non-commercial use, serves at most 5 allowlisted users, needs the owner to pay for Premium, and blocks many endpoints the Composio toolkit uses. Any customer-facing product must apply for the Business tier (formerly Extended Quota): a registered business, KYB verification and a use-case review with no published turnaround or guaranteed outcome. The 250k MAU bar was dropped on 2026-12-08, so small companies can now apply, but nobody has a track record of approval times under the new process yet."
+  },
+  "milestones": [
+    {
+      "id": "test",
+      "label": "You and up to 5 allowlisted Spotify accounts can connect through Composio (Personal tier)",
+      "hands_on_minutes": [
+        15,
+        30
+      ],
+      "wait": {
+        "min_days": 0,
+        "max_days": 0,
+        "for": "nothing (the app works right away for allowlisted users)"
+      },
+      "cost": "Spotify Premium subscription on the app owner's account (free accounts cannot use the Web API)",
+      "evidence": [
+        "S3",
+        "S5",
+        "S9"
+      ]
+    },
+    {
+      "id": "production",
+      "label": "Any Spotify user can connect (Business tier approved)",
+      "hands_on_minutes": [
+        60,
+        180
+      ],
+      "wait": {
+        "min_days": 7,
+        "max_days": 60,
+        "for": "KYB business verification plus Spotify's review of your use case against the Developer Terms and Policy; no official turnaround is published, so this range is an estimate"
+      },
+      "cost": "Free to apply as far as published; requires a registered business. Approval is not guaranteed and sole developers without a company cannot apply.",
+      "evidence": [
+        "S9",
+        "S10"
+      ]
+    }
+  ],
+  "when_own_app": "Always. Composio has no managed Spotify app, so every developer must register their own app in the Spotify Developer Dashboard and paste its Client ID and Client Secret into a Composio auth config. This also means your app's tier sets the limits for your users: on the Personal tier only 5 allowlisted accounts can connect and many Composio Spotify tools fail, so anything beyond an internal demo needs a Business-tier application under your company's name.",
+  "gates": [
+    {
+      "title": "Spotify Premium on the app owner's account",
+      "detail": "The developer account that owns the app needs Spotify Premium to use the Web API. Spotify's Feb 2026 announcement made this a requirement for Development Mode (now Personal tier) apps. Spotify does not document what happens if the owner's subscription lapses, so assume API access may stop and keep the subscription active.",
+      "triggered_by": "Owning any Personal-tier app",
+      "blocking": true,
+      "typical_wait": "minutes (subscribe)",
+      "evidence": [
+        "S3",
+        "S5"
+      ]
+    },
+    {
+      "title": "5-user allowlist on the Personal tier",
+      "detail": "A Personal-tier app can serve at most 5 Spotify users, and each one must be added by hand in the Dashboard under User Management. Other users cannot authorize the app. The cap (previously 25, according to press reports) was cut to 5 for new apps on 2026-02-11 and for existing apps on 2026-03-09.",
+      "triggered_by": "Any app that has not been approved for the Business tier",
+      "blocking": true,
+      "typical_wait": "none, but it is a hard cap",
+      "evidence": [
+        "S3",
+        "S5",
+        "S9",
+        "S15"
+      ]
+    },
+    {
+      "title": "Personal tier is non-commercial and has restricted endpoints",
+      "detail": "Spotify describes the Personal tier as being for 'personal, non-commercial use'. Apps created since 2026-02-11 can only reach a smaller set of endpoints: batch lookups, new releases, browse categories, other users' profiles and playlists, artist top tracks and available markets were removed, /me no longer returns email, country or product, and playlist contents are only returned for playlists the user owns or collaborates on. Spotify has postponed these endpoint changes for Development Mode apps created before that date. Composio marks many SPOTIFY tools 'needs an Extended Quota app'.",
+      "triggered_by": "Shipping to customers, or using any of the restricted tools",
+      "blocking": true,
+      "evidence": [
+        "S1",
+        "S3",
+        "S6",
+        "S16"
+      ]
+    },
+    {
+      "title": "Business tier application (KYB and use-case review)",
+      "detail": "Business is the old Extended Quota mode. Only registered companies or organizations with a public product can apply. Spotify verifies the business (KYB), then reviews your use case and requested scopes against the Developer Terms and Developer Policy. You follow the status in the Dashboard (In review, then Live or Rejected), and a rejection comes with a reason so you can apply again. The 250k MAU requirement introduced in May 2025 was removed on 2026-12-08. Your Client ID stays the same after approval.",
+      "triggered_by": "Letting any Spotify user (beyond 5 allowlisted) connect",
+      "blocking": true,
+      "typical_wait": "Not published. Estimated at 1 to 8 weeks.",
+      "evidence": [
+        "S7",
+        "S9",
+        "S10"
+      ]
+    },
+    {
+      "title": "Updated Developer Terms and Policy compliance by 2027-01-07",
+      "detail": "New Developer Terms and Developer Policy apply to new developers from sign-up and to all existing apps from 2027-01-07. Before you apply, check that your agent's use case (for example AI or automated use of Spotify content) is allowed.",
+      "triggered_by": "Any app",
+      "blocking": false,
+      "evidence": [
+        "S9"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "title": "Get Spotify Premium on the developer account",
+      "detail": "Sign in at developer.spotify.com with the Spotify account that will own the app. Make sure it has an active Premium subscription (required for the owner since Feb 2026; Spotify does not document what happens if it lapses, so keep it active). Use a shared company account, not a personal one, so ownership survives staff changes.",
+      "owner": "you",
+      "owner_reason": "Needs your login and payment",
+      "minutes": 5,
+      "milestone": "test",
+      "evidence": [
+        "S3",
+        "S5"
+      ]
+    },
+    {
+      "title": "Create the app in the Developer Dashboard",
+      "detail": "Go to Dashboard and click Create app. Enter an App name and App description (users see both on the consent screen). Add the Redirect URI https://backend.composio.dev/api/v3/toolkits/auth/callback, accept the Developer Terms and Design Guidelines, and click Save. Select Web API as the API used if the form asks.",
+      "owner": "you",
+      "owner_reason": "Requires your Spotify login and acceptance of legal terms",
+      "minutes": 5,
+      "milestone": "test",
+      "evidence": [
+        "S2",
+        "S3",
+        "S4"
+      ]
+    },
+    {
+      "title": "Copy Client ID and Client Secret into a Composio auth config",
+      "detail": "On the app overview page, copy the Client ID and click View client secret. In Composio, create an auth config for the SPOTIFY toolkit using your own OAuth credentials, paste both values, and set oauth_redirect_uri to exactly the same callback you registered in Spotify. Choose scopes (see config.scopes). Never commit the secret.",
+      "owner": "together",
+      "owner_reason": "An agent can call the Composio API to create the auth config, but only you can reveal the secret from the Spotify Dashboard",
+      "minutes": 5,
+      "milestone": "test",
+      "evidence": [
+        "S2",
+        "S3"
+      ]
+    },
+    {
+      "title": "Allowlist your test users",
+      "detail": "In the app's User Management, add up to 5 Spotify users by name and the email address of their Spotify account. Anyone not on the list cannot complete authorization.",
+      "owner": "you",
+      "owner_reason": "Dashboard action behind your login, and it uses testers' personal emails",
+      "minutes": 5,
+      "milestone": "test",
+      "evidence": [
+        "S3",
+        "S9"
+      ]
+    },
+    {
+      "title": "Connect a test account and smoke-test the tools you need",
+      "detail": "Start a Composio connection, sign in as an allowlisted user, and run the tools your agent depends on. Expect 403s or missing fields from tools marked 'needs an Extended Quota app' and from playback tools when the user lacks Premium. Write down which tools fail on the Personal tier.",
+      "owner": "together",
+      "owner_reason": "An agent can run and triage tool calls, but a human must sign in on the Spotify consent screen",
+      "minutes": 10,
+      "milestone": "test",
+      "evidence": [
+        "S1",
+        "S6"
+      ]
+    },
+    {
+      "title": "Check your use case against the Developer Terms and Policy",
+      "detail": "Read the new Developer Terms and Developer Policy (effective for existing apps 2027-01-07) and confirm your agent's use case, the data you store and your branding comply. List the minimum scopes you need, with a reason for each.",
+      "owner": "together",
+      "owner_reason": "An agent can draft the compliance checklist and scope justification; you make the legal judgement",
+      "minutes": 45,
+      "milestone": "production",
+      "evidence": [
+        "S9",
+        "S10"
+      ]
+    },
+    {
+      "title": "Apply for the Business tier",
+      "detail": "Open developer.spotify.com/business/apply. Submit your company information for KYB verification, then describe what you are building, how people will use it and which permissions it needs. One submission covers business, use case and technical details.",
+      "owner": "together",
+      "owner_reason": "An agent can draft the use-case text; you must submit company identity documents and attest",
+      "minutes": 60,
+      "milestone": "production",
+      "evidence": [
+        "S9",
+        "S10"
+      ]
+    },
+    {
+      "title": "Wait for review, then launch",
+      "detail": "Track the status in the Dashboard. When it says Live, any Spotify user can sign in and the Client ID stays the same, so the Composio auth config needs no change. If it is rejected, fix the stated reason and reapply.",
+      "owner": "you",
+      "owner_reason": "Waiting on Spotify; responding to reviewers requires you",
+      "milestone": "production",
+      "evidence": [
+        "S10"
+      ]
+    },
+    {
+      "title": "Handle 6-month refresh-token expiry",
+      "detail": "Refresh tokens expire 6 months after the user's original authorization, and refreshing does not extend that. Expect invalid_grant from the token endpoint and prompt users to reconnect in Composio. Also store a rotated refresh token whenever Spotify returns one.",
+      "owner": "agent",
+      "owner_reason": "Code and monitoring change that an agent can implement and test",
+      "minutes": 30,
+      "milestone": "production",
+      "evidence": [
+        "S11",
+        "S12"
+      ]
+    }
+  ],
+  "config": {
+    "authorize_url": "https://accounts.spotify.com/authorize",
+    "token_url": "https://accounts.spotify.com/api/token",
+    "pkce": "Supported (S256). Spotify recommends Authorization Code with PKCE for apps that cannot keep a secret. Composio's server-side flow uses Authorization Code with the Client Secret.",
+    "refresh_tokens": "Issued with the Authorization Code and PKCE flows. Access tokens last 3600 s. Refresh tokens expire 6 months (180 days) after the user's original authorization (new apps since 2026-06-18, existing apps since 2026-07-20), and refreshing does not reset the clock. A refresh response may include a new refresh_token that replaces the old one.",
+    "redirect_uri_rules": "Must exactly match one of the URIs registered in the app. Use HTTPS. Plain HTTP is allowed only on explicit loopback IPs (http://127.0.0.1:PORT or http://[::1]:PORT). The hostname 'localhost' is not allowed. Loopback ports may vary only in PKCE requests. Custom schemes are allowed for mobile apps.",
+    "scopes": [
+      {
+        "scope": "user-read-private",
+        "why": "Read the user's profile (on the Personal tier, country/product fields are no longer returned)",
+        "tier": "basic"
+      },
+      {
+        "scope": "user-read-email",
+        "why": "Read the account email (the email field is removed from /me for Personal-tier apps)",
+        "tier": "basic"
+      },
+      {
+        "scope": "playlist-read-private",
+        "why": "List and read the user's private playlists",
+        "tier": "basic"
+      },
+      {
+        "scope": "playlist-modify-public",
+        "why": "Create or edit public playlists",
+        "tier": "basic"
+      },
+      {
+        "scope": "playlist-modify-private",
+        "why": "Create or edit private and collaborative playlists",
+        "tier": "basic"
+      },
+      {
+        "scope": "user-library-read",
+        "why": "Read saved tracks, albums, shows and episodes",
+        "tier": "basic"
+      },
+      {
+        "scope": "user-library-modify",
+        "why": "Save or remove library items",
+        "tier": "basic"
+      },
+      {
+        "scope": "user-top-read",
+        "why": "Top artists and tracks",
+        "tier": "basic"
+      },
+      {
+        "scope": "user-read-recently-played",
+        "why": "Recently played history",
+        "tier": "basic"
+      },
+      {
+        "scope": "user-read-playback-state",
+        "why": "Devices, queue and current playback",
+        "tier": "basic"
+      },
+      {
+        "scope": "user-modify-playback-state",
+        "why": "Play, pause, skip, queue and volume (the end user must have Premium)",
+        "tier": "basic"
+      },
+      {
+        "scope": "user-follow-read",
+        "why": "Followed artists and users",
+        "tier": "basic"
+      }
+    ],
+    "evidence": [
+      "S4",
+      "S12",
+      "S13",
+      "S14",
+      "P4"
+    ]
+  },
+  "nuances": [
+    {
+      "title": "Many Composio Spotify tools need Business tier",
+      "detail": "Composio's toolkit page marks tools such as Get Several Tracks/Albums/Artists, New Releases, Browse Categories, Featured Playlists, Artist Top Tracks, Available Markets and Get User's Playlists as 'needs an Extended Quota app'. Audio features, audio analysis and recommendations have been closed to new apps since Nov 2024. Before you promise features, test every tool you plan to use on your tier.",
+      "severity": "blocker",
+      "evidence": [
+        "S1",
+        "S6"
+      ]
+    },
+    {
+      "title": "No email on /me for Personal-tier apps",
+      "detail": "The Feb 2026 changelog removed country, email, explicit_content, followers and product from the User object for affected Development Mode (Personal) apps. If your product matches Spotify connections to users by email, it will fail during testing.",
+      "severity": "watch",
+      "evidence": [
+        "S1",
+        "S6"
+      ]
+    },
+    {
+      "title": "Playback control needs Premium on the end user's account",
+      "detail": "Player endpoints (play, pause, skip, queue, volume) only work for users who have Spotify Premium, and they act on the user's active device. Expect errors (typically 403) for free users and when no device is active. The exact codes are not fully documented, so check them in testing. An agent cannot control playback for free-tier users.",
+      "severity": "watch",
+      "evidence": [
+        "S1",
+        "S14",
+        "S17"
+      ]
+    },
+    {
+      "title": "Quota is shared across all your Personal-tier apps",
+      "detail": "Since 2026-07-23, a developer account can have up to 25 Client IDs, but all Development Mode apps share one quota budget. When the quota is used up, you get a 429 with reason QUOTA_EXCEEDED. Creating separate apps for staging and production does not give you more quota.",
+      "severity": "info",
+      "evidence": [
+        "S8",
+        "S3"
+      ]
+    },
+    {
+      "title": "Users must reconnect every 6 months",
+      "detail": "Refresh tokens expire 6 months after authorization, and refreshing does not extend them. Long-lived agent connections will break with invalid_grant, so build a reconnect prompt.",
+      "severity": "watch",
+      "evidence": [
+        "S11",
+        "S12"
+      ]
+    },
+    {
+      "title": "Authorize endpoint does not validate client_id or redirect_uri before login",
+      "detail": "Our unauthenticated probes with a fake client_id, using both the Composio callback and a non-loopback http:// URI, were redirected (303) to the login page instead of erroring. You will only see redirect URI or client mismatches after signing in, so test with a real allowlisted account.",
+      "severity": "info",
+      "evidence": [
+        "P1",
+        "P2"
+      ]
+    },
+    {
+      "title": "Composio has two callback URLs",
+      "detail": "Composio documents https://backend.composio.dev/api/v3/toolkits/auth/callback and says some toolkit defaults still use https://backend.composio.dev/api/v1/auth-apps/add. Spotify requires an exact match, so register whichever value your auth config's oauth_redirect_uri actually holds. Registering both is safe.",
+      "severity": "watch",
+      "evidence": [
+        "S2",
+        "S4"
+      ]
+    },
+    {
+      "title": "Old 'Extended Quota' guidance is outdated",
+      "detail": "Development Mode is now called the Personal tier and Extended Quota is now the Business tier (2026-12-08). Pending Extended Quota applications must be resubmitted as Business applications. The 250k MAU requirement from May 2025 is gone, but blog posts and forum answers written before December 2026 still cite it.",
+      "severity": "info",
+      "evidence": [
+        "S7",
+        "S9"
+      ]
+    }
+  ],
+  "agent_split": {
+    "agent_can": [
+      "Look up the current tier rules, redirect URI rules and scope list, and flag which Composio Spotify tools will fail on the Personal tier",
+      "Create the Composio auth config via API once you hand over the Client ID and secret through a secure channel",
+      "Run smoke tests of each Spotify tool against an allowlisted connection and report 403s and missing fields",
+      "Draft the Business-tier use-case description, scope justification and Developer Terms/Policy compliance checklist",
+      "Implement reconnect handling for invalid_grant (6-month refresh-token expiry) and QUOTA_EXCEEDED backoff"
+    ],
+    "you_must": [
+      "Own a Spotify account with active Premium and sign in to the Developer Dashboard",
+      "Create the app, accept the Developer Terms and Design Guidelines, and reveal the Client Secret",
+      "Add up to 5 test users by email in User Management",
+      "Sign in on Spotify's consent screen as a test user",
+      "Submit the Business application with your registered company's details for KYB and attest to compliance",
+      "Respond to Spotify reviewers and decide what to do if you are rejected"
+    ]
+  },
+  "evidence": [
+    {
+      "id": "S1",
+      "kind": "composio-doc",
+      "title": "Composio toolkit: Spotify",
+      "url": "https://docs.composio.dev/toolkits/spotify.md",
+      "note": "Managed OAuth: No; create your own app in the Spotify Developer Dashboard. 91 tools; many marked 'needs an Extended Quota app' or unavailable or reduced for Development Mode apps; playback tools need Premium."
+    },
+    {
+      "id": "S2",
+      "kind": "composio-doc",
+      "title": "Composio: custom auth configs",
+      "url": "https://docs.composio.dev/docs/auth-configuration/custom-auth-configs.md",
+      "note": "Callback https://backend.composio.dev/api/v3/toolkits/auth/callback must exactly match oauth_redirect_uri; the legacy https://backend.composio.dev/api/v1/auth-apps/add is still supported."
+    },
+    {
+      "id": "S3",
+      "kind": "provider-doc",
+      "title": "Spotify docs: Apps",
+      "url": "https://developer.spotify.com/documentation/web-api/concepts/apps",
+      "note": "Create app form (name, description, redirect URI, accept terms); up to 25 apps per account; Premium needed to use the Web API; Personal tier for personal, non-commercial use, up to 5 allowlisted users; User Management."
+    },
+    {
+      "id": "S4",
+      "kind": "provider-doc",
+      "title": "Spotify docs: Redirect URIs",
+      "url": "https://developer.spotify.com/personal/documentation/web-api/concepts/redirect_uri",
+      "note": "HTTPS required; HTTP only on explicit loopback IPs; 'localhost' not allowed; exact match except loopback port in PKCE."
+    },
+    {
+      "id": "S5",
+      "kind": "provider-doc",
+      "title": "Spotify blog: Update on Developer Access and Platform Security (2026-02-06)",
+      "url": "https://developer.spotify.com/blog/2026-02-06-update-on-developer-access-and-platform-security",
+      "note": "Dev Mode requires Premium; one Dev Mode Client ID (later raised, see S8); up to 5 authorized users per Client ID; restricted endpoint set; new apps from 2026-02-11, existing from 2026-03-09 (endpoint changes for existing apps postponed)."
+    },
+    {
+      "id": "S6",
+      "kind": "provider-doc",
+      "title": "Spotify: February 2026 Web API changelog / migration guide",
+      "url": "https://developer.spotify.com/documentation/web-api/tutorials/february-2026-migration-guide",
+      "note": "Removed batch endpoints, /users/{id} and /users/{id}/playlists, new releases, markets, artist top tracks; User object loses email/country/product; playlist items only for the user's own playlists; search limit max 10."
+    },
+    {
+      "id": "S7",
+      "kind": "provider-doc",
+      "title": "Spotify blog: Updating the Criteria for Web API Extended Access (2025-04-15)",
+      "url": "https://developer.spotify.com/blog/2025-04-15-updating-the-criteria-for-web-api-extended-access",
+      "note": "From 2025-05-15, extended access reserved for established, scalable use cases; over 95% of applications fell short of security/privacy/licensing standards."
+    },
+    {
+      "id": "S8",
+      "kind": "provider-doc",
+      "title": "Spotify blog: Web API quota updates for Development Mode (2026-07-23)",
+      "url": "https://developer.spotify.com/blog/2026-07-23-web-api-quota-updates",
+      "note": "Client ID limit raised from 1 to 25; quota counted per developer account and shared across apps; 429 body includes reason QUOTA_EXCEEDED."
+    },
+    {
+      "id": "S9",
+      "kind": "provider-doc",
+      "title": "Spotify blog: Updates to Spotify for Developers (2026-12-08)",
+      "url": "https://developer.spotify.com/blog/2026-12-08-updates-to-spotify-for-developers",
+      "note": "Personal / Business / Partner tiers; Personal serves up to 5 users; Dev Mode is now Personal, Extended Quota is now Business; 250K MAU requirement removed, any registered business can apply subject to KYB; pending applicants must reapply; new Terms effective 2027-01-07 for existing developers."
+    },
+    {
+      "id": "S10",
+      "kind": "provider-doc",
+      "title": "Spotify for Developers: Business",
+      "url": "https://developer.spotify.com/business",
+      "note": "Apply with registered business; steps: check requirements, verify business, share idea and permissions; statuses In review / Live / Rejected (can reapply); who can apply: registered companies or organizations with a public product; Client ID stays the same. No review time given."
+    },
+    {
+      "id": "S11",
+      "kind": "provider-doc",
+      "title": "Spotify blog: Introducing refresh token expiration (2026-06-18)",
+      "url": "https://developer.spotify.com/blog/2026-06-18-refresh-token-expiration",
+      "note": "6-month refresh token lifetime from original authorization; new apps immediately, existing from 2026-07-20; invalid_grant on expiry; refresh does not extend."
+    },
+    {
+      "id": "S12",
+      "kind": "provider-doc",
+      "title": "Spotify docs: Refresh tokens",
+      "url": "https://developer.spotify.com/personal/documentation/web-api/concepts/refresh-tokens",
+      "note": "180-day lifetime; refresh response may include a new refresh_token that replaces the old; expires_in 3600."
+    },
+    {
+      "id": "S13",
+      "kind": "provider-doc",
+      "title": "Spotify docs: Authorization Code with PKCE flow",
+      "url": "https://developer.spotify.com/personal/documentation/web-api/concepts/authorization-code-pkce-flow",
+      "note": "PKCE with code_challenge_method S256 against accounts.spotify.com/authorize; token response includes refresh_token."
+    },
+    {
+      "id": "S14",
+      "kind": "provider-doc",
+      "title": "Spotify docs: Scopes",
+      "url": "https://developer.spotify.com/personal/documentation/web-api/concepts/scopes",
+      "note": "Scope list (playlist, library, listening history, user, playback); streaming scope requires Premium; Open Access partner scopes are partner-only."
+    },
+    {
+      "id": "S15",
+      "kind": "provider-doc",
+      "title": "techcrunch.com/2026/02/06/spotify-changes-developer-mode-api-to-require-premium-",
+      "url": "https://techcrunch.com/2026/02/06/spotify-changes-developer-mode-api-to-require-premium-accounts-limits-test-users/",
+      "note": "The 5-user cap is confirmed: 'up to five authorized users' (Feb blog) and 'serve up to 5 users' (Dec blog). The earlier cap of 25 comes only from TechCrunch ('up to 25 users') and community posts, not from Spotify's own blog. The guide omits that the cap also applied to existing integrations from 20 (added by independent verification)"
+    },
+    {
+      "id": "S16",
+      "kind": "provider-doc",
+      "title": "community.spotify.com/t5/Spotify-for-Developers/February-2026-Spotify-for-Develo",
+      "url": "https://community.spotify.com/t5/Spotify-for-Developers/February-2026-Spotify-for-Developers-update-thread/td-p/7330564",
+      "note": "The Apps page says 'which is for personal, non-commercial use'. The migration guide lists the removed endpoints (several albums/artists/tracks etc., Get New Releases, Get Several/Single Browse Category, Get User's Profile, Get User's Playlists, Get Artist's Top Tracks, Get Available Markets) and the (added by independent verification)"
+    },
+    {
+      "id": "S17",
+      "kind": "provider-doc",
+      "title": "developer.spotify.com/documentation/web-api/reference/pause-a-users-playback",
+      "url": "https://developer.spotify.com/documentation/web-api/reference/pause-a-users-playback",
+      "note": "The reference says 'This API only works for users who have Spotify Premium.' It lists only 204, 401, 403 and 429 responses, without explaining what 403 means. A 404 for 'no active device' is not documented on the page. The Premium requirement is confirmed; the specific status codes are not. (added by independent verification)"
+    }
+  ],
+  "probes": [
+    {
+      "id": "P1",
+      "what": "Authorize endpoint with fake client_id and the Composio callback",
+      "request": "GET https://accounts.spotify.com/authorize?client_id=composio-readiness-probe&response_type=code&redirect_uri=https%3A%2F%2Fbackend.composio.dev%2Fapi%2Fv3%2Ftoolkits%2Fauth%2Fcallback&scope=user-read-email&state=probe",
+      "observed": "HTTP/2 303, Location: https://accounts.spotify.com/en/login?continue=...authorize...client_id=composio-readiness-probe",
+      "conclusion": "Spotify sends anonymous visitors to log in before validating client_id or redirect_uri. Invalid apps cannot be detected without a logged-in session."
+    },
+    {
+      "id": "P2",
+      "what": "Same, with a non-loopback http:// redirect URI",
+      "request": "GET https://accounts.spotify.com/authorize?client_id=composio-readiness-probe&response_type=code&redirect_uri=http%3A%2F%2Fexample.com%2Fcallback&scope=user-read-email",
+      "observed": "HTTP/2 303 to the same /en/login?continue=... page; no error shown",
+      "conclusion": "The http:// ban (S4) is not enforced at this anonymous step. We could not observe the rejection without logging in. It is presumably enforced when you save the URI in the Dashboard or after login (unverified)."
+    },
+    {
+      "id": "P3",
+      "what": "Token endpoint with bogus credentials and code",
+      "request": "POST https://accounts.spotify.com/api/token  grant_type=authorization_code&code=bogus&redirect_uri=<composio callback>&client_id=composio-readiness-probe&client_secret=notreal",
+      "observed": "HTTP/2 400 {\"error\":\"invalid_client\",\"error_description\":\"Invalid client\"}",
+      "conclusion": "Token URL is live and validates the client first, returning a standard OAuth error body."
+    },
+    {
+      "id": "P4",
+      "what": "OpenID discovery document",
+      "request": "GET https://accounts.spotify.com/.well-known/openid-configuration",
+      "observed": "HTTP 200 JSON: issuer https://accounts.spotify.com, authorization_endpoint https://accounts.spotify.com/oauth2/v2/auth, token_endpoint https://accounts.spotify.com/api/token, revocation_endpoint .../oauth2/revoke/v1, scopes_supported [email, openid, profile], code_challenge_methods_supported [S256], grant_types include authorization_code, refresh_token, device_code",
+      "conclusion": "Confirms the token URL and S256 PKCE. The OIDC authorize endpoint differs from the documented Web API /authorize, so use /authorize with Web API scopes as documented. A revocation endpoint exists."
+    },
+    {
+      "id": "P5",
+      "what": "Web API without a token",
+      "request": "GET https://api.spotify.com/v1/me",
+      "observed": "HTTP/2 401, www-authenticate: Bearer realm=\"spotify\", error=\"missing_token\", error_description=\"No token provided\"",
+      "conclusion": "API base is reachable and uses Bearer tokens."
+    }
+  ],
+  "uncertain": [
+    "Business-tier review time: Spotify publishes no turnaround, and the KYB process is two weeks old (2026-12-08). The 7 to 60 day estimate is inferred, not sourced.",
+    "Approval odds for small companies or AI-agent use cases under the new Developer Terms and Policy. We did not read the full new Terms for AI/automation clauses.",
+    "Which Composio Spotify scopes are requested by default. The toolkit page does not list them, and we did not create an auth config.",
+    "We did not observe the http:// and localhost redirect URI rejection live (P2 only reached the login wall). It is documented in S4 but untested.",
+    "Whether Composio's connection flow depends on the /me email field, which Personal-tier apps no longer receive.",
+    "Whether endpoint restrictions apply to Personal-tier apps created before Feb 2026: Spotify postponed them for existing integrations, and we found no later date.",
+    "We did not create a real app or sign in, so the Dashboard form fields (e.g. 'Which API are you planning to use') were not observed first-hand."
+  ],
+  "confidence": "medium",
+  "meta": {
+    "generated_by": "library research agent (Claude Code subagent)",
+    "generated_at": "2026-12-25"
+  }
+}

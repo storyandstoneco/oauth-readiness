@@ -1,0 +1,518 @@
+{
+  "app": {
+    "name": "Salesforce",
+    "slug": "salesforce",
+    "website": "https://www.salesforce.com",
+    "summary": "CRM platform (accounts, contacts, opportunities, cases, SOQL, Bulk API); developers integrate it so agents can read and update a customer's CRM records.",
+    "developer_console": "Salesforce Setup > App Manager / External Client App Manager inside any org you administer (a free Developer Edition org works: https://developer.salesforce.com/signup)"
+  },
+  "composio": {
+    "toolkit_slug": "SALESFORCE",
+    "managed_oauth": true,
+    "toolkit_page": "https://docs.composio.dev/toolkits/salesforce",
+    "callback_url": "https://backend.composio.dev/api/v1/auth-apps/add",
+    "default_scopes": [
+      "full",
+      "refresh_token",
+      "openid"
+    ],
+    "evidence": [
+      "S1"
+    ]
+  },
+  "verdict": {
+    "difficulty": "moderate",
+    "headline": "Free to create and test in your own org; serving other orgs means shipping the app in a managed package each customer installs.",
+    "why": "Free and self-serve to create and test in your own org. To serve other orgs with an External Client App, you must ship it in a second-generation managed package that each customer admin installs. A Local app, or a Packaged app that was never packaged, can't authenticate users in other orgs. Since September 2025 Salesforce also blocks most users from uninstalled connected apps. AppExchange security review ($999 per attempt for paid listings, 4–5 weeks) is only needed if you list on AppExchange / AgentExchange."
+  },
+  "milestones": [
+    {
+      "id": "test",
+      "label": "You can connect your own Developer Edition org through a Composio auth config",
+      "hands_on_minutes": [
+        20,
+        40
+      ],
+      "wait": {
+        "min_days": 0.007,
+        "max_days": 0.02,
+        "for": "Salesforce provisioning the new app (about 10 minutes or longer) before the consumer key works"
+      },
+      "cost": "free (Developer Edition org)",
+      "evidence": [
+        "S1",
+        "S2"
+      ]
+    },
+    {
+      "id": "production",
+      "label": "Users in other customers' Salesforce orgs can connect",
+      "hands_on_minutes": [
+        240,
+        960
+      ],
+      "wait": {
+        "min_days": 0,
+        "max_days": 5,
+        "for": "No Salesforce approval unless you list on AgentExchange. You build and release a 2GP managed package (Dev Hub + namespace); then each customer admin installs it on their own timeline (the 0–5 days is our estimate)."
+      },
+      "cost": "free for OAuth-only; AppExchange security review $999 per attempt for paid solutions (free solutions pay no fee)",
+      "evidence": [
+        "S2",
+        "S6",
+        "S7",
+        "S10",
+        "S8",
+        "S12",
+        "S11"
+      ]
+    }
+  ],
+  "when_own_app": "Composio's managed Salesforce app is fine for prototypes and internal use, but customer orgs must still install/approve it like any third-party app (S1, S6). Bring your own app when you want your product name on the consent screen, your own scope set, control over refresh-token and IP policies, or when a customer's security team will only install an app that your company owns and they can audit (S1). Note that with your own app you inherit the per-org install/approval work: Composio's docs do not cover multi-org distribution.",
+  "gates": [
+    {
+      "title": "Customer-org install / approval of uninstalled apps (Sept 2025 change)",
+      "detail": "Since early September 2025, Salesforce blocks most users from uninstalled Connected Apps. Users who authorized the app before then keep access unless it uses the device flow. A customer admin must install the app from Connected Apps OAuth Usage, or the user needs 'Approve Uninstalled Connected Apps' or 'Use Any API Client'. External Client Apps from another org must be installed through a managed package in any case.",
+      "triggered_by": "Any non-admin user in an org other than the one that owns the app",
+      "blocking": true,
+      "typical_wait": "Depends on the customer's admin; minutes if the admin connects first, days if it goes through their security review (inferred)",
+      "evidence": [
+        "S1",
+        "S2",
+        "S5",
+        "S6",
+        "S13"
+      ]
+    },
+    {
+      "title": "Other orgs need your app in an installed managed package",
+      "detail": "A Local ECA works only in the org that created it. To serve other orgs, set it to Packaged, put it in a 2GP managed package, release the package, and have each customer install it. Whether Distribution State can be changed after creation is undocumented by Salesforce (vendors disagree), so create it as Packaged.",
+      "triggered_by": "Serving users outside the org where the app was created",
+      "blocking": true,
+      "typical_wait": "none (setting at creation time)",
+      "evidence": [
+        "S2",
+        "S11",
+        "S10",
+        "S14"
+      ]
+    },
+    {
+      "title": "Customer's Salesforce edition must have API access",
+      "detail": "API access is included in Enterprise, Unlimited, Performance and Developer editions. Professional Edition needs the paid Web Services API add-on; Group/Essentials/Starter cannot use the API (except ISV allowlisting after security review, per Salesforce ISV docs we could not open).",
+      "triggered_by": "Customers on Professional, Group, Essentials or Starter editions",
+      "blocking": true,
+      "typical_wait": "Customer must buy the add-on via their Salesforce account executive",
+      "evidence": [
+        "S9"
+      ]
+    },
+    {
+      "title": "AppExchange / AgentExchange security review (optional)",
+      "detail": "Managed packages and Salesforce Platform API solutions must pass security review before being listed on AgentExchange. Fee $999 per attempt for paid solutions, none for free ones; typically 4-5 weeks, retests extra. Not required to run plain OAuth against customer orgs.",
+      "triggered_by": "Choosing to list on AppExchange/AgentExchange, or needing PE/GE API allowlisting",
+      "blocking": false,
+      "typical_wait": "4-5 weeks first pass",
+      "evidence": [
+        "S7"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "title": "Get a Salesforce org you administer",
+      "detail": "Sign up for a free Developer Edition at https://developer.salesforce.com/signup (or use your company's production org where you have admin rights). Verify the email and set a password.",
+      "owner": "you",
+      "owner_reason": "Account signup, email verification and terms acceptance need your identity.",
+      "minutes": 10,
+      "milestone": "test",
+      "evidence": [
+        "S1",
+        "S2"
+      ]
+    },
+    {
+      "title": "Create an External Client App (not a Connected App)",
+      "detail": "Setup > Quick Find 'App Manager' (or External Client App Manager) > New External Client App. App Name, Contact Email. Distribution State: Local only if you will test inside this one org; choose Packaged if customers in other orgs will connect. New Connected App creation is disabled by default since Spring '26.",
+      "owner": "you",
+      "owner_reason": "Requires your Salesforce admin login; the distribution choice is a product decision.",
+      "minutes": 5,
+      "milestone": "test",
+      "evidence": [
+        "S1",
+        "S2",
+        "S3",
+        "S4"
+      ]
+    },
+    {
+      "title": "Configure OAuth settings",
+      "detail": "Enable OAuth. Callback URL: https://backend.composio.dev/api/v1/auth-apps/add (exact match). Scopes: Full access (full), Perform requests at any time (refresh_token, offline_access), Access unique user identifiers (openid); add api / id, profile, email if needed. Keep 'Require Secret for Web Server Flow' and 'Require Secret for Refresh Token Flow' checked; uncheck 'Require PKCE' unless you use PKCE. Save.",
+      "owner": "together",
+      "owner_reason": "Agent can produce the exact values and checklist; you click through Setup.",
+      "minutes": 5,
+      "milestone": "test",
+      "evidence": [
+        "S1",
+        "S2"
+      ]
+    },
+    {
+      "title": "Wait for provisioning, then copy Consumer Key and Secret",
+      "detail": "Wait ~10 minutes. App's Settings tab > OAuth Settings > Consumer Key and Secret (identity verification code by email may be required). Store the secret in a password manager.",
+      "owner": "you",
+      "owner_reason": "Secret retrieval needs your login and identity verification; never paste it into chat.",
+      "minutes": 12,
+      "milestone": "test",
+      "evidence": [
+        "S1",
+        "S2",
+        "S3"
+      ]
+    },
+    {
+      "title": "Create the Composio auth config and connect",
+      "detail": "Composio dashboard > Auth Configs > Create > Salesforce > OAuth 2.0 > Your Own Credentials; paste key/secret; keep redirect URI. Connect Account: Subdomain 'login' (or My Domain like 'acme.my', or 'test' for sandboxes); instance endpoint /services/data/v67.0. Sign in, Allow, confirm status Active.",
+      "owner": "you",
+      "owner_reason": "Pasting the secret and signing in to Salesforce need you.",
+      "minutes": 8,
+      "milestone": "test",
+      "evidence": [
+        "S1"
+      ]
+    },
+    {
+      "title": "Verify endpoints and error handling",
+      "detail": "Agent can confirm discovery/authorize/token endpoints for login vs test domains and map error codes (invalid_client_id, app must be installed into org, OAUTH_APP_BLOCKED, ip restricted) to fixes for your support docs.",
+      "owner": "agent",
+      "owner_reason": "Public endpoints and documentation only; no credentials needed.",
+      "minutes": 10,
+      "milestone": "test",
+      "evidence": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "S1",
+        "S6"
+      ]
+    },
+    {
+      "title": "Write a customer-admin install guide",
+      "detail": "Draft instructions for customer Salesforce admins: install/approve your app under External Client Apps > OAuth Usage (or Connected Apps OAuth Usage), which profiles/permission sets may use it, add Composio outbound IPs if they enforce IP restrictions, confirm their edition has API access.",
+      "owner": "agent",
+      "owner_reason": "Pure documentation drafting from the sources; you review before sending.",
+      "minutes": 30,
+      "milestone": "production",
+      "evidence": [
+        "S1",
+        "S2",
+        "S6",
+        "S9"
+      ]
+    },
+    {
+      "title": "Ship the External Client App in a 2GP managed package",
+      "detail": "Set the ECA's Distribution State to Packaged, enable a Dev Hub, register a namespace, create a second-generation managed package containing the ECA with the sf CLI, then promote a version to Released (beta versions install only in scratch orgs/sandboxes; promotion is irreversible). Give customers the install link. There is no install-on-first-connection path for an ECA from another org.",
+      "owner": "together",
+      "owner_reason": "An agent can script the sf CLI packaging commands; you own the Dev Hub, the namespace and the release decision.",
+      "minutes": 240,
+      "milestone": "production",
+      "evidence": [
+        "S10",
+        "S8",
+        "S12"
+      ]
+    },
+    {
+      "title": "Each customer admin installs your package",
+      "detail": "Customer admin installs your released package from the install link, then sets the app's OAuth policies (e.g. admin-approved users) as their policy requires. (The legacy Connected App path allows install from Connected Apps OAuth Usage, but creating new Connected Apps needs Salesforce Support to re-enable it.)",
+      "owner": "you",
+      "owner_reason": "Happens in the customer's org with their admin's login; you coordinate.",
+      "minutes": 15,
+      "milestone": "production",
+      "evidence": [
+        "S2",
+        "S5",
+        "S6",
+        "S10",
+        "S8",
+        "S12"
+      ]
+    }
+  ],
+  "config": {
+    "authorize_url": "https://login.salesforce.com/services/oauth2/authorize (sandboxes: https://test.salesforce.com/...; or https://<mydomain>.my.salesforce.com/...)",
+    "token_url": "https://login.salesforce.com/services/oauth2/token (sandboxes: test.salesforce.com; or My Domain)",
+    "pkce": "Supported, S256 only (per discovery on login and test). Optional; Composio's setup unchecks 'Require PKCE' and uses a client secret.",
+    "refresh_tokens": "Issued when refresh_token/offline_access scope is granted. Max 5 active refresh tokens per user per app (6th connection revokes the oldest). Org/app policies can change 'valid until revoked', set idle TTL (e.g. 30 days), or enforce a refresh-token IP allowlist.",
+    "redirect_uri_rules": "Callback URL must exactly match the auth config's oauth_redirect_uri (https://backend.composio.dev/api/v1/auth-apps/add).",
+    "scopes": [
+      {
+        "scope": "full",
+        "why": "Composio default; all data the user can access",
+        "tier": "basic"
+      },
+      {
+        "scope": "refresh_token",
+        "why": "Offline access so the agent can act later (offline_access is the alias)",
+        "tier": "basic"
+      },
+      {
+        "scope": "openid",
+        "why": "User identity",
+        "tier": "basic"
+      },
+      {
+        "scope": "api",
+        "why": "REST/SOAP API access; narrower alternative to full",
+        "tier": "basic"
+      }
+    ],
+    "evidence": [
+      "S1",
+      "S2",
+      "P1",
+      "P4"
+    ]
+  },
+  "nuances": [
+    {
+      "title": "Composio's guide says keep Distribution State 'Local' — that only works in your own org",
+      "detail": "Composio's toolkit FAQ says to keep Local. A Local External Client App only works in the org that created it, so your customers can't authorize it. For a multi-customer product, create it as Packaged and distribute it in a 2GP managed package.",
+      "severity": "blocker",
+      "evidence": [
+        "S1",
+        "S2",
+        "S11",
+        "S10",
+        "S14"
+      ]
+    },
+    {
+      "title": "New Connected Apps are disabled by default (Spring '26)",
+      "detail": "Since Spring '26, Salesforce blocks new Connected App creation by default in both the UI and the Metadata API, except through package installation. Re-enabling it requires a request to Salesforce Support. Use an External Client App.",
+      "severity": "watch",
+      "evidence": [
+        "S1",
+        "S3",
+        "S4",
+        "S15"
+      ]
+    },
+    {
+      "title": "Salesforce has no fine-grained data scopes",
+      "detail": "What the agent can touch is decided by the connecting user's profile and permission sets, not by OAuth scopes. Recommend customers connect with a dedicated integration user.",
+      "severity": "info",
+      "evidence": [
+        "S2"
+      ]
+    },
+    {
+      "title": "My Domain and sandbox login domains",
+      "detail": "Sandboxes use test.salesforce.com (separate issuer, confirmed live). Orgs that enforce My Domain login fail with URL_NOT_RESET on 'login'; use the My Domain subdomain.",
+      "severity": "watch",
+      "evidence": [
+        "S1",
+        "P1",
+        "P4"
+      ]
+    },
+    {
+      "title": "'client identifier invalid' is ambiguous",
+      "detail": "Salesforce returns invalid_client_id / 'client identifier invalid' for an unknown client ID (our probe), but practitioners also report it when the app has not finished provisioning or when the request should go to the org's My Domain. Wait 10+ minutes and check the domain before regenerating keys.",
+      "severity": "watch",
+      "evidence": [
+        "P2",
+        "P3",
+        "S2",
+        "S3"
+      ]
+    },
+    {
+      "title": "IP restrictions break refreshes",
+      "detail": "If the app enforces a refresh-token IP allowlist or the org restricts login IPs, add Composio's outbound IPs and wait 30-45 minutes before enforcing; otherwise 'ip restricted by app developer' and connections expire.",
+      "severity": "watch",
+      "evidence": [
+        "S1"
+      ]
+    },
+    {
+      "title": "Edition limits who can be a customer",
+      "detail": "Professional Edition customers need the paid API add-on; Group/Essentials cannot use the API at all.",
+      "severity": "watch",
+      "evidence": [
+        "S9"
+      ]
+    }
+  ],
+  "agent_split": {
+    "agent_can": [
+      "Look up and confirm OAuth endpoints, PKCE support and sandbox/My Domain variants from public discovery documents",
+      "Prepare the exact callback URL, scope list and checkbox settings for the External Client App",
+      "Translate Salesforce OAuth error codes into fixes",
+      "Draft the customer-admin install/approval guide and an IP-allowlist checklist",
+      "Script 2GP packaging commands (sf CLI) for you to run"
+    ],
+    "you_must": [
+      "Sign up for / log in to a Salesforce org with admin rights",
+      "Create the External Client App and choose Distribution State (Packaged for customers)",
+      "Retrieve and store the Consumer Secret, and paste it into Composio",
+      "Own the Dev Hub and namespace, and release the managed package (required before any other org can connect)",
+      "Get each customer's Salesforce admin to install your package",
+      "Decide whether an AppExchange listing (and its security review) is worth it"
+    ]
+  },
+  "evidence": [
+    {
+      "id": "S1",
+      "kind": "composio-doc",
+      "title": "Composio toolkit: Salesforce",
+      "url": "https://docs.composio.dev/toolkits/salesforce.md",
+      "note": "Managed OAuth available; ECA and Connected App setup steps; callback URL; default scopes full/refresh_token/openid; 'keep Distribution State Local'; ~10 min provisioning; subdomain login/test/My Domain; install/approval errors; 5 refresh tokens per user per app; IP allowlist and idle TTL."
+    },
+    {
+      "id": "S2",
+      "kind": "other",
+      "title": "Merge Help Center: Setting up Salesforce partner credentials for OAuth",
+      "url": "https://help.merge.dev/en/articles/7035731-setting-up-salesforce-partner-credentials-for-oauth",
+      "note": "Integration vendor's guide: Distribution State must be Packaged (Local blocks customers, cannot be changed later); customer-org options (Approve Uninstalled Connected Apps permission, admin install via OAuth Usage, 2GP managed package promoted to Released); 10+ min provisioning; no granular scopes."
+    },
+    {
+      "id": "S3",
+      "kind": "community",
+      "title": "Revecast: Can't create a Connected App in Salesforce? Use an External Client App",
+      "url": "https://revecast.io/resources/salesforce-how-to/salesforce-connected-app-external-client-app/",
+      "note": "Connected App creation off by default since Spring '26, re-enable via Support; 'client identifier invalid' when token call hits login instead of My Domain; consumer secret retrieval options."
+    },
+    {
+      "id": "S4",
+      "kind": "community",
+      "title": "DEV Community: External Client Apps in Salesforce Spring '26 - a practical migration guide",
+      "url": "https://dev.to/dipojjal/external-client-apps-in-salesforce-spring-26-a-practical-migration-guide-37o0",
+      "note": "Salesforce disables creation of new Connected Apps by default in every org; ECAs use 2GP packaging."
+    },
+    {
+      "id": "S5",
+      "kind": "community",
+      "title": "Soliant Consulting: Salesforce Connected App Security Changes (Sept 2025)",
+      "url": "https://www.soliantconsulting.com/blog/salesforce-connected-app-security-changes-sept2025/",
+      "note": "Access to uninstalled connected apps limited to users with 'Approve Uninstalled Connected Apps'; Install button in Connected Apps OAuth Usage; API Access Control blocks uninstalled apps entirely."
+    },
+    {
+      "id": "S6",
+      "kind": "other",
+      "title": "CData KB: Action Required - Salesforce Connected App Usage Changes (September 2025)",
+      "url": "https://www.cdata.com/kb/articles/salesforce-oauth-update-2025.rst",
+      "note": "Quotes Salesforce: restriction blocks end users from uninstalled connected apps; Sept 2-17 2025 rollout; error strings 'app must be installed into org' and OAUTH_APP_BLOCKED; admin install steps."
+    },
+    {
+      "id": "S7",
+      "kind": "provider-doc",
+      "title": "Trailhead: Submit Your Solution for Security Review",
+      "url": "https://trailhead.salesforce.com/content/learn/modules/isv_security_review/isv_security_review_submit",
+      "note": "$999 per attempt for paid solutions; typically 4-5 weeks; managed packages and Platform API solutions need review before AgentExchange launch."
+    },
+    {
+      "id": "S8",
+      "kind": "provider-doc",
+      "title": "Trailhead: Package and Distribute External Client Apps",
+      "url": "https://trailhead.salesforce.com/content/learn/modules/external-client-app-basics/package-and-distribute-external-client-apps",
+      "note": "ECAs are distributed with second-generation managed packages; subscriber orgs can share or generate consumer credentials."
+    },
+    {
+      "id": "S9",
+      "kind": "other",
+      "title": "HG Insights: Salesforce Edition and API Requirements",
+      "url": "https://support.hginsights.com/articles/6040216870-salesforce-edition-and-api-requirements",
+      "note": "API access included in Enterprise, Unlimited, Developer, Performance; Professional needs Web Services API add-on."
+    },
+    {
+      "id": "S10",
+      "kind": "provider-doc",
+      "title": "www.salesforce.com/blog/architecting-inbound-governance-external-client-apps/",
+      "url": "https://www.salesforce.com/blog/architecting-inbound-governance-external-client-apps/",
+      "note": "'Moderate' and 'free to create' hold, but the cross-org mechanism is wrong. Salesforce's architecture blog says 'an external client app cannot be used to authenticate against an org unless you explicitly define it there or install it via a package', and Packaged apps 'are built for distribution thro (added by independent verification)"
+    },
+    {
+      "id": "S11",
+      "kind": "provider-doc",
+      "title": "trailhead.salesforce.com/content/learn/modules/external-client-app-basics/use-external-cli",
+      "url": "https://trailhead.salesforce.com/content/learn/modules/external-client-app-basics/use-external-client-apps-when-connected-apps-wont-do",
+      "note": "'Moderate' and 'free to create' hold, but the cross-org mechanism is wrong. Salesforce's architecture blog says 'an external client app cannot be used to authenticate against an org unless you explicitly define it there or install it via a package', and Packaged apps 'are built for distribution thro (added by independent verification)"
+    },
+    {
+      "id": "S12",
+      "kind": "provider-doc",
+      "title": "resources.docs.salesforce.com/latest/latest/en-us/sfdc/pdf/pkg2_dev.pdf",
+      "url": "https://resources.docs.salesforce.com/latest/latest/en-us/sfdc/pdf/pkg2_dev.pdf",
+      "note": "Salesforce sources show only one way to get an ECA into another org: through a package. The blog says an ECA can't authenticate against an org 'unless you explicitly define it there or install it via a package'. The 'Install' button in OAuth Usage is described for Connected Apps ('Navigate to Connec (added by independent verification)"
+    },
+    {
+      "id": "S13",
+      "kind": "provider-doc",
+      "title": "web.archive.org/web/20251206190841/https:",
+      "url": "https://web.archive.org/web/20251206190841/https://admin.salesforce.com/blog/2025/get-ready-for-changes-to-connected-app-usage-restrictions",
+      "note": "Salesforce Admins blog (Aug 25 2025), archived copy: 'Starting in early September 2025... uninstalled connected apps will no longer be accessible to most users.' Exceptions it lists: users who 'already authorized an app may continue to use it, but only if the app doesn't rely on the OAuth 2.0 device (added by independent verification)"
+    },
+    {
+      "id": "S14",
+      "kind": "provider-doc",
+      "title": "resources.docs.salesforce.com/latest/latest/en-us/sfdc/pdf/api_meta.pdf",
+      "url": "https://resources.docs.salesforce.com/latest/latest/en-us/sfdc/pdf/api_meta.pdf",
+      "note": "Confirmed that Local = 'Can be used only in the context of its org' and Packaged = 'Can be added to a second-generation (2GP) managed package and distributed' (Trailhead). The Metadata API lists distributionState values Local and Packaged (AutoInstalled and Managed are 'For internal use only'). The  (added by independent verification)"
+    },
+    {
+      "id": "S15",
+      "kind": "provider-doc",
+      "title": "www.salesforce.com/blog/spring-26-release-architect-highlights/",
+      "url": "https://www.salesforce.com/blog/spring-26-release-architect-highlights/",
+      "note": "Salesforce Architecture Blog (Feb 17 2026): 'The Spring '26 release restricts Connected App creation by default across both the UI and Metadata API, except through package installation. Re-enabling creation now requires a request to Salesforce Support.' The default-off claim is confirmed. The 'via a (added by independent verification)"
+    }
+  ],
+  "probes": [
+    {
+      "id": "P1",
+      "what": "OIDC discovery on production login domain",
+      "request": "GET https://login.salesforce.com/.well-known/openid-configuration",
+      "observed": "200; authorization_endpoint https://login.salesforce.com/services/oauth2/authorize; token_endpoint .../services/oauth2/token; code_challenge_methods_supported ['S256']; grant_types_supported ['authorization_code','refresh_token']; scopes include full, api, refresh_token, offline_access, openid, mcp_api.",
+      "conclusion": "Endpoints match Composio's config; PKCE available with S256 only."
+    },
+    {
+      "id": "P2",
+      "what": "Authorize endpoint with an unregistered client_id",
+      "request": "GET https://login.salesforce.com/services/oauth2/authorize?response_type=code&client_id=composio-readiness-probe&redirect_uri=https://backend.composio.dev/api/v1/auth-apps/add",
+      "observed": "HTTP 400, body 'error=invalid_client_id&error_description=client%20identifier%20invalid' (no redirect to the callback).",
+      "conclusion": "Unknown client IDs are rejected before login with no redirect; the same message a developer sees if the app is not yet provisioned or the wrong domain is used."
+    },
+    {
+      "id": "P3",
+      "what": "Token endpoint with bogus code and credentials",
+      "request": "POST https://login.salesforce.com/services/oauth2/token grant_type=authorization_code&code=bogus&client_id=composio-readiness-probe&client_secret=bogus&redirect_uri=<composio callback>",
+      "observed": "HTTP 400 {\"error\":\"invalid_client_id\",\"error_description\":\"client identifier invalid\"}",
+      "conclusion": "Token endpoint is live and validates client_id first; we could not test code exchange without a real app."
+    },
+    {
+      "id": "P4",
+      "what": "OIDC discovery on sandbox login domain",
+      "request": "GET https://test.salesforce.com/.well-known/openid-configuration",
+      "observed": "200; issuer https://test.salesforce.com; authorize/token on test.salesforce.com; code_challenge_methods_supported ['S256'].",
+      "conclusion": "Sandboxes are a separate issuer; connections to sandboxes must use the 'test' subdomain."
+    }
+  ],
+  "uncertain": [
+    "Official Salesforce docs (developer.salesforce.com, help.salesforce.com, admin.salesforce.com) returned 403 or did not render for our fetcher, so the Spring '26 Connected App restriction, the Sept 2025 uninstalled-app block and Local-vs-Packaged behaviour come from Composio, vendor and community sources, not Salesforce pages we opened.",
+    "Whether Distribution State can be changed from Local to Packaged after creation: Merge says no; a search summary of Salesforce help suggests yes.",
+    "Whether a Packaged ECA used without a managed package works in customer orgs once their admin approves it, versus requiring package installation; Merge describes admin install via OAuth Usage, but we did not test cross-org.",
+    "Exact error a customer sees for a Local ECA in another org (a search result cited OAUTH_AUTHORIZATION_BLOCKED 'Cross-org OAuth flows are not supported'; we did not open a source confirming it).",
+    "Provisioning delay: '~10 minutes or longer' from Composio and Merge; not measured.",
+    "How long customer admins take to approve apps; the production wait range is inferred.",
+    "No end-to-end connection was performed (no Salesforce account was created), so consent screen and refresh behaviour were not observed."
+  ],
+  "confidence": "medium",
+  "meta": {
+    "generated_by": "library research agent (Claude Code subagent)",
+    "generated_at": "2026-12-25",
+    "verification": "4 live probes against login.salesforce.com and test.salesforce.com on 2026-12-25; no signup or credentials used."
+  }
+}

@@ -1,0 +1,185 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OAuth Readiness Guide",
+  "description": "One provider's OAuth app setup, as a developer integrating it through Composio experiences it. Every factual claim points at evidence ids (S* = source read, P* = probe we ran). A claim with no evidence is shown to the reader as 'inferred'.",
+  "type": "object",
+  "required": ["app", "composio", "verdict", "milestones", "when_own_app", "gates", "steps", "config", "nuances", "agent_split", "evidence", "probes", "uncertain", "confidence"],
+  "properties": {
+    "app": {
+      "type": "object",
+      "required": ["name", "slug", "website", "summary"],
+      "properties": {
+        "name": { "type": "string" },
+        "slug": { "type": "string", "description": "lowercase id used in URLs, e.g. 'gmail'" },
+        "website": { "type": "string" },
+        "summary": { "type": "string", "description": "One sentence: what the app is and what a developer would integrate it for." },
+        "developer_console": { "type": "string", "description": "URL where the OAuth app is registered" }
+      }
+    },
+    "composio": {
+      "type": "object",
+      "required": ["toolkit_slug", "managed_oauth"],
+      "properties": {
+        "toolkit_slug": { "type": ["string", "null"], "description": "Composio toolkit slug, null if Composio has no toolkit" },
+        "managed_oauth": { "type": ["boolean", "null"], "description": "true if listed under 'Composio-managed OAuth available', false if 'Bring your own', null if not in the directory" },
+        "toolkit_page": { "type": ["string", "null"] },
+        "callback_url": { "type": ["string", "null"], "description": "Redirect URI to register at the provider" },
+        "default_scopes": { "type": "array", "items": { "type": "string" } },
+        "evidence": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "verdict": {
+      "type": "object",
+      "required": ["difficulty", "headline", "why"],
+      "properties": {
+        "difficulty": { "enum": ["easy", "moderate", "hard", "gated"], "description": "easy = self-serve, minutes, no review. moderate = self-serve but needs an org/admin role, a dev account, or review only for distribution/limits. hard = production for external users needs provider review, verification, security assessment or a paid tier. gated = access depends on an application/partnership with uncertain outcome." },
+        "headline": { "type": "string", "description": "<= 20 words. The one thing a developer must know." },
+        "why": { "type": "string", "description": "2-3 sentences justifying the difficulty." }
+      }
+    },
+    "milestones": {
+      "type": "array",
+      "description": "Exactly two: 'test' (you and a few test users can connect) and 'production' (any customer can connect, at the scale you need).",
+      "items": {
+        "type": "object",
+        "required": ["id", "label", "hands_on_minutes", "wait", "evidence"],
+        "properties": {
+          "id": { "enum": ["test", "production"] },
+          "label": { "type": "string" },
+          "hands_on_minutes": { "type": "array", "items": { "type": "integer" }, "minItems": 2, "maxItems": 2, "description": "[min, max] active minutes" },
+          "wait": {
+            "type": "object",
+            "required": ["min_days", "max_days", "for"],
+            "properties": {
+              "min_days": { "type": "number" },
+              "max_days": { "type": "number" },
+              "for": { "type": "string", "description": "What you are waiting on, or 'nothing'" }
+            }
+          },
+          "cost": { "type": "string", "description": "Money needed, e.g. 'free', '$100/mo Basic tier', 'CASA assessment $500-$4,500/yr'" },
+          "evidence": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "when_own_app": {
+      "type": "string",
+      "description": "Whether Composio's managed app covers this developer, and the concrete triggers that force their own OAuth app for this provider."
+    },
+    "gates": {
+      "type": "array",
+      "description": "Reviews, verifications, paid tiers, user caps, admin approvals that stand between the developer and production.",
+      "items": {
+        "type": "object",
+        "required": ["title", "detail", "triggered_by", "blocking", "evidence"],
+        "properties": {
+          "title": { "type": "string" },
+          "detail": { "type": "string" },
+          "triggered_by": { "type": "string", "description": "What makes this gate apply, e.g. 'requesting gmail.readonly', 'more than 100 users'" },
+          "blocking": { "type": "boolean", "description": "true if production is impossible until the gate is passed" },
+          "typical_wait": { "type": "string" },
+          "evidence": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["title", "detail", "owner", "evidence"],
+        "properties": {
+          "title": { "type": "string" },
+          "detail": { "type": "string", "description": "Concrete: where to click, which values to paste." },
+          "owner": { "enum": ["agent", "you", "together"], "description": "agent = an AI agent can do it fully (research, drafting, validation, API calls without your login). you = needs your login, identity, legal acceptance, payment or judgement. together = agent prepares, you submit." },
+          "owner_reason": { "type": "string" },
+          "minutes": { "type": "integer" },
+          "milestone": { "enum": ["test", "production"] },
+          "evidence": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "config": {
+      "type": "object",
+      "properties": {
+        "authorize_url": { "type": ["string", "null"] },
+        "token_url": { "type": ["string", "null"] },
+        "pkce": { "type": "string" },
+        "refresh_tokens": { "type": "string", "description": "Whether/how refresh tokens are issued, token lifetimes" },
+        "redirect_uri_rules": { "type": "string" },
+        "scopes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["scope", "why", "tier"],
+            "properties": {
+              "scope": { "type": "string" },
+              "why": { "type": "string" },
+              "tier": { "enum": ["basic", "sensitive", "restricted", "review", "unknown"], "description": "basic = no review. sensitive/restricted/review = triggers provider review." }
+            }
+          }
+        },
+        "evidence": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "nuances": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["title", "detail", "severity", "evidence"],
+        "properties": {
+          "title": { "type": "string" },
+          "detail": { "type": "string" },
+          "severity": { "enum": ["info", "watch", "blocker"] },
+          "evidence": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "agent_split": {
+      "type": "object",
+      "required": ["agent_can", "you_must"],
+      "properties": {
+        "agent_can": { "type": "array", "items": { "type": "string" } },
+        "you_must": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "description": "Sources read. ids S1, S2...",
+      "items": {
+        "type": "object",
+        "required": ["id", "kind", "title", "url"],
+        "properties": {
+          "id": { "type": "string" },
+          "kind": { "enum": ["provider-doc", "composio-doc", "community", "other"] },
+          "title": { "type": "string" },
+          "url": { "type": "string" },
+          "note": { "type": "string", "description": "What this source established" }
+        }
+      }
+    },
+    "probes": {
+      "type": "array",
+      "description": "Things we actually tried against live endpoints. ids P1, P2...",
+      "items": {
+        "type": "object",
+        "required": ["id", "what", "request", "observed", "conclusion"],
+        "properties": {
+          "id": { "type": "string" },
+          "what": { "type": "string" },
+          "request": { "type": "string" },
+          "observed": { "type": "string" },
+          "conclusion": { "type": "string" }
+        }
+      }
+    },
+    "uncertain": { "type": "array", "items": { "type": "string" }, "description": "What we could not verify and why" },
+    "confidence": { "enum": ["high", "medium", "low"] },
+    "meta": {
+      "type": "object",
+      "properties": {
+        "generated_by": { "type": "string" },
+        "generated_at": { "type": "string" },
+        "verification": { "type": "string", "description": "Link/notes on independent verification, if any" }
+      }
+    }
+  }
+}

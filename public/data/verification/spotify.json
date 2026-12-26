@@ -1,0 +1,128 @@
+{
+  "guide": "spotify",
+  "checked_at": "2026-12-25",
+  "checker": "independent verification agent",
+  "claims": [
+    {
+      "claim": "Difficulty 'gated': self-serve app creation, but public launch needs Business-tier approval with KYB",
+      "where": "verdict.difficulty",
+      "verdict": "confirmed",
+      "checked_against": ["https://developer.spotify.com/blog/2026-12-08-updates-to-spotify-for-developers", "https://developer.spotify.com/business", "https://developer.spotify.com/documentation/web-api/concepts/apps"],
+      "note": "The Apps page describes self-serve creation (name, description, redirect URI, accept terms). The Dec 2026 blog says 'all applicants will now need to have their business undergo KYB verification', and Personal apps 'can serve up to 5 users'. A capped free tier plus a reviewed business tier fits 'gated'.",
+      "correction": null
+    },
+    {
+      "claim": "Test milestone: 15-30 min hands-on, no wait, costs Premium on the owner's account ('free accounts cannot use the Web API')",
+      "where": "milestones[0]",
+      "verdict": "confirmed",
+      "checked_against": ["https://developer.spotify.com/documentation/web-api/concepts/apps", "https://developer.spotify.com/blog/2026-02-06-update-on-developer-access-and-platform-security"],
+      "note": "Apps page: 'Your account needs Spotify Premium to use the Web API.' Feb 2026 blog: 'Development Mode use will require a Spotify Premium account.' A community staff reply adds that 'only the main account needs to be on Premium'. No approval step exists for allowlisted users. The minutes figure is an estimate with no source either way.",
+      "correction": null
+    },
+    {
+      "claim": "Production milestone: wait 7-60 days for KYB plus use-case review; free to apply; registered business required; sole developers cannot apply",
+      "where": "milestones[1]",
+      "verdict": "unverifiable",
+      "checked_against": ["https://developer.spotify.com/business", "https://developer.spotify.com/blog/2026-12-08-updates-to-spotify-for-developers"],
+      "note": "Neither page gives a review time or a cost. The blog only promises 'quicker support and approvals'. The guide correctly labels 7-60 days as an estimate. Eligibility is supported: 'Registered companies or organizations with a public product' and 'any registered business can now apply'. No source says outright that individuals are barred; that is an inference from the wording.",
+      "correction": null
+    },
+    {
+      "claim": "Owner needs Premium; 'Spotify said the app stops working if the owner's subscription lapses'",
+      "where": "gates[0].detail",
+      "verdict": "unverifiable",
+      "checked_against": ["https://developer.spotify.com/blog/2026-02-06-update-on-developer-access-and-platform-security", "https://developer.spotify.com/documentation/web-api/concepts/apps", "https://community.spotify.com/t5/Spotify-for-Developers/February-2026-Spotify-for-Developers-update-thread/td-p/7330564", "https://techcrunch.com/2026/02/06/spotify-changes-developer-mode-api-to-require-premium-accounts-limits-test-users/"],
+      "note": "The Premium requirement itself is confirmed. None of the four sources says what happens when Premium lapses, so the attribution 'Spotify said' is unsupported. The same unsupported claim appears in steps[0] ('the app stops working if Premium lapses').",
+      "correction": "The developer account that owns the app needs Spotify Premium to use the Web API. Spotify's Feb 2026 announcement made this a requirement for Development Mode (now Personal tier) apps. Spotify does not document what happens if the owner's subscription lapses, so assume API access may stop and keep the subscription active."
+    },
+    {
+      "claim": "Personal tier: max 5 hand-added users; cap used to be 25 and was cut to 5 for new apps on 2026-02-11",
+      "where": "gates[1]",
+      "verdict": "corrected",
+      "checked_against": ["https://developer.spotify.com/blog/2026-02-06-update-on-developer-access-and-platform-security", "https://developer.spotify.com/blog/2026-12-08-updates-to-spotify-for-developers", "https://techcrunch.com/2026/02/06/spotify-changes-developer-mode-api-to-require-premium-accounts-limits-test-users/"],
+      "note": "The 5-user cap is confirmed: 'up to five authorized users' (Feb blog) and 'serve up to 5 users' (Dec blog). The earlier cap of 25 comes only from TechCrunch ('up to 25 users') and community posts, not from Spotify's own blog. The guide omits that the cap also applied to existing integrations from 2026-03-09: the Feb blog says 'the authorized user cap ... will take effect as planned' for existing apps.",
+      "correction": "A Personal-tier app can serve at most 5 Spotify users, and each one must be added by hand in the Dashboard under User Management. Other users cannot authorize the app. The cap (previously 25, according to press reports) was cut to 5 for new apps on 2026-02-11 and for existing apps on 2026-03-09."
+    },
+    {
+      "claim": "Personal tier is 'personal, non-commercial use'; since Feb 2026 batch lookups, new releases, browse categories, other users' profiles/playlists and artist top tracks are removed; /me loses email/country/product; playlist contents only for own playlists",
+      "where": "gates[2]",
+      "verdict": "corrected",
+      "checked_against": ["https://developer.spotify.com/documentation/web-api/concepts/apps", "https://developer.spotify.com/documentation/web-api/tutorials/february-2026-migration-guide", "https://community.spotify.com/t5/Spotify-for-Developers/February-2026-Spotify-for-Developers-update-thread/td-p/7330564"],
+      "note": "The Apps page says 'which is for personal, non-commercial use'. The migration guide lists the removed endpoints (several albums/artists/tracks etc., Get New Releases, Get Several/Single Browse Category, Get User's Profile, Get User's Playlists, Get Artist's Top Tracks, Get Available Markets) and the removed User fields. It also says 'other playlists will only provide metadata'. However, Spotify chose to 'postpone endpoint access changes for existing Development Mode integrations', with no new date. The endpoint list therefore applies to apps created on or after 2026-02-11, not to every Personal-tier app as the guide implies.",
+      "correction": "Spotify describes the Personal tier as being for 'personal, non-commercial use'. Apps created since 2026-02-11 can only reach a smaller set of endpoints: batch lookups, new releases, browse categories, other users' profiles and playlists, artist top tracks and available markets were removed, /me no longer returns email, country or product, and playlist contents are only returned for playlists the user owns or collaborates on. Spotify has postponed these endpoint changes for Development Mode apps created before that date. Composio marks many SPOTIFY tools 'needs an Extended Quota app'."
+    },
+    {
+      "claim": "Business tier = old Extended Quota; registered companies with a public product; KYB then use-case review; In review/Live/Rejected statuses with reapply; 250k MAU requirement removed 2026-12-08; Client ID unchanged",
+      "where": "gates[3]",
+      "verdict": "confirmed",
+      "checked_against": ["https://developer.spotify.com/business", "https://developer.spotify.com/blog/2026-12-08-updates-to-spotify-for-developers", "https://developer.spotify.com/blog/2025-04-15-updating-the-criteria-for-web-api-extended-access"],
+      "note": "The Business page lists 'Registered companies or organizations with a public product', the steps (check requirements, verify your business, share your idea), the statuses 'In review, Live, and Rejected' (rejected apps may reapply), and 'Your client ID stays the same when you move to Business.' The Dec blog says Spotify 'removed the 250K monthly active user requirement for Business Tier'. Pending Extended Quota applicants 'need to reapply for Business Tier'. The 1-8 week wait is marked as an estimate.",
+      "correction": null
+    },
+    {
+      "claim": "New Developer Terms and Policy apply to new developers at sign-up and to existing apps from 2027-01-07",
+      "where": "gates[4]",
+      "verdict": "confirmed",
+      "checked_against": ["https://developer.spotify.com/blog/2026-12-08-updates-to-spotify-for-developers"],
+      "note": "The blog says 'effective for existing developers as of January 7, 2027' and that new developers must comply 'from the date you sign up'.",
+      "correction": null
+    },
+    {
+      "claim": "Composio marks many tools (several tracks/albums/artists, New Releases, Browse Categories, Featured Playlists, Artist Top Tracks, Available Markets, Get User's Playlists) as needing Extended Quota; audio features/analysis/recommendations closed to new apps since Nov 2024",
+      "where": "nuances[0]",
+      "verdict": "confirmed",
+      "checked_against": ["https://docs.composio.dev/toolkits/spotify.md", "https://developer.spotify.com/blog/2024-11-27-changes-to-the-web-api"],
+      "note": "The Composio page shows 'This action needs an Extended Quota app.' on every tool the guide names, among others. Spotify's 2024-11-27 blog restricted 'Related Artists', 'Recommendations', 'Audio Features', 'Audio Analysis', 'Get Featured Playlists' and 'Get Category's Playlists' for new apps.",
+      "correction": null
+    },
+    {
+      "claim": "Feb 2026 changelog removed country, email, explicit_content, followers, product from the User object",
+      "where": "nuances[1]",
+      "verdict": "confirmed",
+      "checked_against": ["https://developer.spotify.com/documentation/web-api/tutorials/february-2026-migration-guide", "https://docs.composio.dev/toolkits/spotify.md"],
+      "note": "The migration guide lists exactly those five fields as removed. Like gates[2], this applies to apps covered by the update (new since 2026-02-11), because the endpoint and field changes were postponed for existing integrations.",
+      "correction": null
+    },
+    {
+      "claim": "Player endpoints return 403 for non-Premium users and 404 when no device is active",
+      "where": "nuances[2]",
+      "verdict": "corrected",
+      "checked_against": ["https://developer.spotify.com/documentation/web-api/reference/pause-a-users-playback", "https://docs.composio.dev/toolkits/spotify.md"],
+      "note": "The reference says 'This API only works for users who have Spotify Premium.' It lists only 204, 401, 403 and 429 responses, without explaining what 403 means. A 404 for 'no active device' is not documented on the page. The Premium requirement is confirmed; the specific status codes are not.",
+      "correction": "Player endpoints (play, pause, skip, queue, volume) only work for users who have Spotify Premium, and they act on the user's active device. Expect errors (typically 403) for free users and when no device is active. The exact codes are not fully documented, so check them in testing. An agent cannot control playback for free-tier users."
+    },
+    {
+      "claim": "Up to 25 Client IDs per account since 2026-07-23; Dev Mode apps share one quota; 429 with reason QUOTA_EXCEEDED",
+      "where": "nuances[3]",
+      "verdict": "confirmed",
+      "checked_against": ["https://developer.spotify.com/blog/2026-07-23-web-api-quota-updates", "https://developer.spotify.com/documentation/web-api/concepts/apps"],
+      "note": "The blog says 'Client ID limit increased from 1 to 25 per developer account', 'Quota counting is now per developer account, not per Client ID', and the 429 body includes '\"reason\": \"QUOTA_EXCEEDED\"'. The Apps page says 'You can create up to 25 apps per developer account.'",
+      "correction": null
+    },
+    {
+      "claim": "Refresh tokens expire 6 months (180 days) after original authorization; refreshing does not extend; invalid_grant; new apps from 2026-06-18, existing from 2026-07-20; rotated refresh_token may be returned; access tokens 3600 s",
+      "where": "nuances[4] / config.refresh_tokens / steps[8]",
+      "verdict": "confirmed",
+      "checked_against": ["https://developer.spotify.com/blog/2026-06-18-refresh-token-expiration", "https://developer.spotify.com/documentation/web-api/concepts/refresh-tokens"],
+      "note": "The blog says 'expire 6 months after authorization', 'measured from the moment of the user's original authorization', 'does not reset or extend', 'Existing apps: affected from July 20, 2026', and '400 Bad Request ... invalid_grant'. The docs say '6 months (180 days)', 'The refresh_token field is not always included' and 'the old one stops working' after rotation. The example response shows expires_in 3600.",
+      "correction": null
+    },
+    {
+      "claim": "Redirect URI rules: exact match, HTTPS, HTTP only on explicit loopback IPs, 'localhost' not allowed, loopback port may vary only in PKCE, custom schemes for mobile",
+      "where": "config.redirect_uri_rules",
+      "verdict": "confirmed",
+      "checked_against": ["https://developer.spotify.com/documentation/web-api/concepts/redirect_uri"],
+      "note": "The page says '`localhost` is not allowed' and 'In a PKCE request, Spotify accepts any port on a loopback address'. It also says 'Mobile and desktop apps can also use a custom scheme', so desktop apps qualify too, a minor omission.",
+      "correction": null
+    },
+    {
+      "claim": "Probes P1/P3: authorize 303s to login with a fake client_id; token endpoint returns 400 invalid_client",
+      "where": "probes[0], probes[2]",
+      "verdict": "confirmed",
+      "checked_against": ["https://accounts.spotify.com/authorize", "https://accounts.spotify.com/api/token"],
+      "note": "Re-ran both probes on 2026-12-25. The authorize request returned 303 to https://accounts.spotify.com/en/login?continue=...; the token request returned 400 {\"error\":\"invalid_client\",\"error_description\":\"Invalid client\"}.",
+      "correction": null
+    }
+  ],
+  "summary": "The guide is largely reliable. All the main Dec 2026 facts (tier renames, 5-user cap, KYB, 250k MAU removal, 2027-01-07 Terms date) and the 6-month refresh-token rule match Spotify's primary sources. Its main flaws: it says 'Spotify said' an app stops working when the owner's Premium lapses, which no source supports; it presents the Feb 2026 endpoint and field removals as applying to all Personal apps, although Spotify postponed them for pre-Feb-2026 apps; and it cites playback status codes (404 no-device) that Spotify does not document. The Business review time is correctly flagged as an unsourced estimate."
+}

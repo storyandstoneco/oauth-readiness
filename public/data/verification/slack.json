@@ -1,0 +1,140 @@
+{
+  "guide": "slack",
+  "checked_at": "2026-12-25",
+  "checker": "independent verification agent",
+  "claims": [
+    {
+      "claim": "Since 29 May 2025, commercially distributed non-Marketplace apps get 1 request/minute and a max/default limit of 15 on conversations.history and conversations.replies; applies to new unlisted apps and new installs; existing installs, internal apps and Marketplace apps exempt",
+      "where": "gates[1], nuances[0], verdict.why",
+      "verdict": "confirmed",
+      "checked_against": [
+        "https://docs.slack.dev/changelog/2025/05/29/rate-limit-changes-for-non-marketplace-apps",
+        "https://docs.slack.dev/reference/methods/conversations.history",
+        "https://docs.slack.dev/apis/web-api/rate-limits"
+      ],
+      "note": "Changelog: 'changing from Tier 3 to Tier 1', 'limited to 1 request per minute, unless they are approved for the Slack Marketplace', 'maximum and default for the limit parameter has been reduced to 15 objects', 'will not be applied to existing installations', 'Internal customer-built applications are not impacted'. The conversations.history reference page independently repeats this, defines unlisted as 'apps installed outside their own org', and says pre-29-May installs, internal and Marketplace apps 'keep Tier 3 and a maximum limit of 999'. Minor discrepancy between Slack pages: the changelog says internal apps get '1,000 objects' at '50+ requests per minute' while the method page says max limit 999. The guide's '50+ req/min, up to 1,000 objects' matches the changelog.",
+      "correction": null
+    },
+    {
+      "claim": "Difficulty 'hard'; headline 'Self-serve in 20 minutes, but unlisted apps read history at 1 request/minute until Marketplace-approved'",
+      "where": "verdict.difficulty, verdict.headline",
+      "verdict": "confirmed",
+      "checked_against": [
+        "https://docs.slack.dev/changelog/2025/05/29/rate-limit-changes-for-non-marketplace-apps",
+        "https://docs.slack.dev/distribution",
+        "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide"
+      ],
+      "note": "The facts behind the verdict hold: app creation and Activate Public Distribution are self-serve (distribution page: 'Ensure all items in the supplied checklist are completed. Click Activate Public Distribution'), and lifting the read limits needs Marketplace approval, which has a 10-install prerequisite and multi-week review. 'Hard' is a judgment call, but it is defensible for an agent that reads history. For an app that only posts, it would be easier.",
+      "correction": null
+    },
+    {
+      "claim": "Production milestone: '0 days if you only post messages or accept unlisted-app limits (public distribution is instant)'; max 84 days = 10 business days + 10 weeks; cost free",
+      "where": "milestones[1].wait, milestones[1].cost",
+      "verdict": "corrected",
+      "checked_against": [
+        "https://docs.slack.dev/changelog/2025/05/29/rate-limit-changes-for-non-marketplace-apps",
+        "https://docs.slack.dev/distribution",
+        "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide"
+      ],
+      "note": "The review durations and 'Slack does not charge for Marketplace inclusion' are confirmed, and 84 days (about 14 calendar days plus 70) is correct arithmetic for the stated maxima. But the guide leaves out a policy point. The 2025 API Terms update 'confirm[s] that the Slack Marketplace is the only appropriate channel for commercially distributing apps ... whether those apps are \"unlisted\"', and the changelog adds 'Unlisted apps ... are for development and testing—not large-scale or commercial distribution'. So the '0 days' path via public distribution is technically instant, but under Slack's terms it only suits pilots or testing, not a commercial product. The maximum also leaves out the time to reach 10 active installs and the fact that the preliminary stage repeats ('your place in the queue is reset each time you resubmit').",
+      "correction": "0 days to technically enable public distribution (no review), but Slack's API Terms treat unlisted distribution as for development/pilots only and name the Marketplace 'the only appropriate channel' for commercial distribution. Full commercial readiness = reach 10 active workspace installs (time depends on you), then preliminary review (up to 10 business days, repeated on each resubmission) + functional review (up to 10 weeks)."
+    },
+    {
+      "claim": "Marketplace review needs 10+ active workspaces (used in past 28 days), test credentials, demo video covering install/OAuth/use/uninstall; preliminary up to 10 business days + functional up to 10 weeks; 'Slack cannot expedite'; resubmitting resets the preliminary queue; re-review needed for scope/feature changes",
+      "where": "gates[2], steps[8]",
+      "verdict": "corrected",
+      "checked_against": [
+        "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide"
+      ],
+      "note": "Confirmed verbatim: 'installed on 10 or more active workspaces', 'An active workspace is a workspace that has been used in the past 28 days', 'apps that do not meet this requirement will be blocked from submitting'; 'preliminary part of the review takes up to 10 business days', 'functional review takes up to 10 weeks for new submissions and 6 weeks for published apps resubmitting changes'; video must show 'full installation and OAuth flow, set-up process, and end-to-end functionality, including uninstallation'; 'your place in the queue is reset each time you resubmit' (preliminary stage); updates adding scopes or functionality need a demo or staging app. NOT found on the page: any statement that Slack 'cannot expedite'. The page only says small copy/URL edits are handled 'much faster'. Also missing from the guide: the 6-week functional-review time for updates to published apps.",
+      "correction": "preliminary up to 10 business days (queue resets on each resubmission) + functional up to 10 weeks for new apps (6 weeks for updates to published apps); remove 'Slack cannot expedite' (not stated in the review guide)."
+    },
+    {
+      "claim": "Restricted scopes such as search:read and admin.* are not accepted in the Marketplace; search:read is user-only and legacy; Composio's default set includes search:read",
+      "where": "gates[2].detail, nuances[2], config.scopes[4], composio.default_scopes",
+      "verdict": "confirmed",
+      "checked_against": [
+        "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide",
+        "https://docs.slack.dev/reference/scopes/search.read",
+        "https://docs.composio.dev/toolkits/slack.md"
+      ],
+      "note": "Review guide: 'ensure that your app does not request legacy/restricted scopes ... (e.g. identity.*, workflow.steps:execute, read, post, client, admin.*, search:read, triggers:*)'. Scope page: 'Supported token types User' and 'This is a legacy scope', and it recommends the Real-time Search API scopes instead. Composio: 'some default scopes, such as search:read, exist only as user scopes'. Possible addition: the scope page points to Real-time Search API scopes as the replacement, and the changelog says that API 'may unlock use cases that previously would not have been approved for the Marketplace'.",
+      "correction": null
+    },
+    {
+      "claim": "Token rotation is opt-in, gives 12-hour access tokens and single-use refresh tokens, and cannot be turned off once enabled",
+      "where": "config.refresh_tokens, nuances[4], steps[1]",
+      "verdict": "confirmed",
+      "checked_against": [
+        "https://docs.slack.dev/authentication/using-token-rotation",
+        "https://docs.slack.dev/authentication/installing-with-oauth"
+      ],
+      "note": "'Without token rotation, the access token never expires. With token rotation, it expires every 12 hours'; 'expires_in: 43200'; 'The refresh token is then revoked, and a new refresh token' is issued; 'Token rotation may not be turned off once it's turned on'. OAuth page: 'OAuth tokens do not expire.'",
+      "correction": null
+    },
+    {
+      "claim": "PKCE is opt-in and one-way (marks the app a public client; only Slack support can undo it); no client_secret; refresh tokens expire after 30 days; S256 only",
+      "where": "config.pkce, nuances[4]",
+      "verdict": "confirmed",
+      "checked_against": [
+        "https://docs.slack.dev/authentication/using-pkce"
+      ],
+      "note": "'Enabling PKCE marks your app as a public client, which is a one-way operation. It cannot be disabled without contacting Slack support.' 'if PKCE is enabled, all refresh tokens issued to your app will expire in 30 days'; 'Refreshes for those tokens do not require a client_secret'; 'code_challenge_method must be set to S256'. Nuance title 'Both cannot be turned off yourself' is accurate. Note: Slack's text says refreshes don't require a client_secret; it does not say the secret is never sent.",
+      "correction": null
+    },
+    {
+      "claim": "Composio managed Slack: Standard is approved by Slack with higher rate limits but lacks the four message triggers (SLACK_CHANNEL_MESSAGE_RECEIVED, SLACK_DIRECT_MESSAGE_RECEIVED, SLACK_RECEIVE_BOT_MESSAGE, SLACK_RECEIVE_MESSAGE); Legacy is unapproved, shows Marketplace warning, lower limits, all triggers; callback https://backend.composio.dev/api/v1/auth-apps/add; user token scopes",
+      "where": "when_own_app, nuances[5], nuances[1], composio",
+      "verdict": "confirmed",
+      "checked_against": [
+        "https://docs.composio.dev/toolkits/slack.md",
+        "https://docs.composio.dev/toolkits/managed-auth"
+      ],
+      "note": "Slack toolkit doc: 'Slack has approved Standard and gives it higher rate limits, but it does not receive the four message triggers. Legacy is not approved by Slack and gets lower rate limits, but it receives every Slack trigger', the four trigger names listed exactly, redirect URL 'https://backend.composio.dev/api/v1/auth-apps/add', and 'under Scopes → User Token Scopes ... The Slack toolkit acts as the connecting user'. The managed-auth page independently has the same Standard/Legacy table. That page also gives 'scopes that neither managed app requests' as a reason to bring your own app, which matches the guide.",
+      "correction": null
+    },
+    {
+      "claim": "Public distribution: until activated only the owning workspace can install (invalid_team_for_non_distributed_app); activation via checklist, no Slack review",
+      "where": "gates[0], steps[6]",
+      "verdict": "confirmed",
+      "checked_against": [
+        "https://docs.slack.dev/distribution",
+        "https://docs.slack.dev/authentication/installing-with-oauth"
+      ],
+      "note": "Distribution page: 'By default, a newly built Slack app can only be installed in its associated workspace'; steps 'Ensure all items in the supplied checklist are completed. Click Activate Public Distribution'; 'Unlike unlisted distributed apps, apps listed in the Slack Marketplace are reviewed'. OAuth page: 'invalid_team_for_non_distributed_app: Occurs when attempting to install/authorize an undistributed Slack API app on a team where the app was not created.' See the milestones[1] correction for the policy caveat on commercial use.",
+      "correction": null
+    },
+    {
+      "claim": "Customer workspace policies: 'Require approved apps' / 'Require apps from Slack Marketplace'; on Enterprise Grid admins can grant only a subset of your scopes",
+      "where": "gates[3], nuances[6]",
+      "verdict": "corrected",
+      "checked_against": [
+        "https://docs.composio.dev/toolkits/slack.md",
+        "https://docs.slack.dev/admins/managing-app-approvals"
+      ],
+      "note": "Composio doc names both settings ('Require apps from Slack Marketplace', 'Require approved apps'). Slack's approvals page: admins can 'selectively grant only a subset of the requested scopes' but 'You must provide all required scopes along with the subset of optional scopes'. So admins can withhold only scopes the app marks as optional, not any scope.",
+      "correction": "On Enterprise plans, admins approve or restrict install requests and may withhold scopes your app declares as optional (required scopes must all be granted)."
+    },
+    {
+      "claim": "Free Slack workspaces are capped at 10 third-party or custom app installs",
+      "where": "gates[4], milestones[0].cost",
+      "verdict": "confirmed",
+      "checked_against": [
+        "https://slack.com/intl/en-gb/help/articles/27204752526611-Feature-limitations-on-the-free-version-of-Slack"
+      ],
+      "note": "'On the free version of Slack, you'll be limited to 10 third-party or custom app installations. If you use more than this, you'll need to uninstall some apps to make space for new ones.'",
+      "correction": null
+    },
+    {
+      "claim": "Scopes are additive across installs and cannot be downgraded; tokens don't expire by default",
+      "where": "nuances[3], config.refresh_tokens",
+      "verdict": "confirmed",
+      "checked_against": [
+        "https://docs.slack.dev/authentication/installing-with-oauth"
+      ],
+      "note": "'each scope you request is additive to the scopes you've already been awarded. It is not possible to downgrade an access token's scopes.' 'OAuth tokens do not expire.'",
+      "correction": null
+    }
+  ],
+  "summary": "Nine of 12 high-impact claims hold up against Slack and Composio primary docs. That includes the exact 2025 rate-limit change (29 May 2025; Tier 1, 1 req/min, limit 15; existing installs, internal and Marketplace apps exempt), the token-rotation and PKCE one-way switches, and Composio's Standard vs Legacy managed apps. Three need corrections: the production '0 days' path leaves out that Slack's 2025 API Terms call the Marketplace 'the only appropriate channel' for commercial distribution; 'Slack cannot expedite' is not in the review guide, which also gives 6 weeks for updates and says the preliminary queue resets on each resubmission; and Enterprise admins can withhold only optional scopes."
+}
