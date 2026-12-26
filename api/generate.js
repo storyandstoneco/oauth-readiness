@@ -1,6 +1,6 @@
 // POST /api/generate  { "app": "Notion" }  ->  NDJSON stream of progress events,
 // ending with {"t":"guide",...} or {"t":"error",...}.
-// Works as a Vercel Node function and from server.js locally.
+// Works as a Vercel Node function and from scripts/dev-server.js locally.
 
 import { researchApp } from "../lib/agent.js";
 

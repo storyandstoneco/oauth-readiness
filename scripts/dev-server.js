@@ -1,13 +1,13 @@
 // Local server: static files from public/ + POST /api/generate. No dependencies.
-//   GEMINI_API_KEY=... node server.js   (or: npm run dev with a .env file)
+//   npm run dev   (reads .env)   — local only; on Vercel, public/ is static and api/ holds the function
 
 import http from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import generate from "./api/generate.js";
+import generate from "../api/generate.js";
 
-const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "public");
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "public");
 const PORT = Number(process.env.PORT || 4321);
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".md": "text/markdown; charset=utf-8", ".png": "image/png", ".ico": "image/x-icon" };
 
